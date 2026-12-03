@@ -1502,8 +1502,8 @@ h1,h2,h3,p{margin:0}
         if (p.id) {
           var idx = -1;
           for (var i = 0; i < s.patients.length; i++) if (s.patients[i].id === p.id) idx = i;
-          if (idx < 0) return { ok: false, error: '환자를 찾을 수 없습니다.' };
-          rec = Object.assign({}, s.patients[idx], p);
+          /* 서버(Code.gs saveRow_)와 같게: 없는 id면 새로 만든다 (id는 클라이언트가 정한 값 그대로) */
+          rec = idx < 0 ? Object.assign({ active: true, createdAt: nowStamp() }, p) : Object.assign({}, s.patients[idx], p);
         } else {
           rec = Object.assign({ id: uid(), active: true, createdAt: nowStamp() }, p);
           if (!String(rec.chartNo || '').trim()) rec.chartNo = nextChartNo(s);
@@ -1554,8 +1554,7 @@ h1,h2,h3,p{margin:0}
         if (sc.id) {
           var idx = -1;
           for (var j = 0; j < s.schedules.length; j++) if (s.schedules[j].id === sc.id) idx = j;
-          if (idx < 0) return { ok: false, error: '예약을 찾을 수 없습니다.' };
-          rec = Object.assign({}, s.schedules[idx], sc);
+          rec = idx < 0 ? Object.assign({ memo: '', createdAt: nowStamp() }, sc) : Object.assign({}, s.schedules[idx], sc);
         } else {
           rec = Object.assign({ id: uid(), memo: '', createdAt: nowStamp() }, sc);
         }
@@ -1585,8 +1584,7 @@ h1,h2,h3,p{margin:0}
         if (se.id) {
           var idx = -1;
           for (var i = 0; i < s.sessions.length; i++) if (s.sessions[i].id === se.id) idx = i;
-          if (idx < 0) return { ok: false, error: '회차 기록을 찾을 수 없습니다.' };
-          rec = Object.assign({}, s.sessions[idx], se);
+          rec = idx < 0 ? Object.assign({ sessionNo: 1, createdAt: nowStamp() }, se) : Object.assign({}, s.sessions[idx], se);
         } else {
           var nextNo = 1;
           mine.forEach(function (x) { if (Number(x.sessionNo) >= nextNo) nextNo = Number(x.sessionNo) + 1; });
