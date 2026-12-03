@@ -2428,17 +2428,27 @@ h1,h2,h3,p{margin:0}
   /* ══════════════════════════════════════════
      시트(모달)
      ══════════════════════════════════════════ */
+  var sheetSeq = 0;
   function openSheet(html) {
+    sheetSeq++;
     $('#sheetInner').innerHTML = '<div class="grabber"></div>' + html;
     $('#backdrop').classList.add('show');
     $('#sheet').classList.add('show');
     document.body.style.overflow = 'hidden';
   }
   function closeSheet() {
+    var seq = ++sheetSeq;
     $('#backdrop').classList.remove('show');
     $('#sheet').classList.remove('show');
     document.body.style.overflow = '';
     state.booking = null; state.sessionCtx = null; state.patientCtx = null; soap = null;
+    /* 닫는 애니메이션(0.13s)이 끝나면 시트 내용을 비운다 — 닫힌 폼이 화면·낭독기에 남지 않게.
+       그 사이 새 시트가 열렸으면(seq 증가) 건드리지 않는다. */
+    setTimeout(function () {
+      if (seq !== sheetSeq) return;
+      if ($('#sheet').classList.contains('show')) return;
+      $('#sheetInner').innerHTML = '';
+    }, 160);
   }
   function toast(msg) {
     var el = $('#toast');
