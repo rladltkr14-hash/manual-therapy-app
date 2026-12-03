@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>diag</title>
+<style>body{font:13px/1.5 monospace;padding:12px;white-space:pre-wrap}pre{white-space:pre-wrap;word-break:break-all}</style>
+</head><body><pre id="out">running…</pre>
+<script>
+var URL_ = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
+var out = document.getElementById('out');
+var log = [];
+function p(s) { log.push(s); out.textContent = log.join('\n'); }
+function post(body) {
+  var t0 = Date.now();
+  return fetch(URL_, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body),
+    redirect: 'follow'
+  }).then(function (r) {
+    return r.text().then(function (txt) {
+      return { status: r.status, type: r.type, url: r.url.slice(0, 60), ms: Date.now() - t0, len: txt.length, head: txt.slice(0, 400) };
+    });
+  }).catch(function (e) { return { error: String(e), ms: Date.now() - t0 }; });
+}
+(async function () {
+  p('origin: ' + location.origin + location.pathname);
+  var a = await post({ action: 'ping' });
+  p('\n--- ping\n' + JSON.stringify(a, null, 1));
+  var v = await post({ action: 'verifyPin', pin: '0807' });
+  p('\n--- verifyPin\n' + JSON.stringify({ status: v.status, len: v.len, head: v.head, error: v.error }, null, 1));
+  var tok = '';
+  try { tok = JSON.parse(v.head).token || ''; } catch (e) {}
+  p('\ntoken: ' + tok);
+  if (tok) {
+    var d = await post({ action: 'getDashboardData', token: tok });
+    p('\n--- getDashboardData\n' + JSON.stringify({ status: d.status, type: d.type, ms: d.ms, len: d.len, head: d.head, error: d.error }, null, 1));
+  }
+  var s = await post({ action: 'saveSchedule', token: tok, schedule: { date: '2026-12-04', time: '07:30', patientId: 'nope' } });
+  p('\n--- saveSchedule (가짜 환자, 저장 안 됨)\n' + JSON.stringify({ status: s.status, len: s.len, head: s.head, error: s.error }, null, 1));
+})();
+</script></body></html>
