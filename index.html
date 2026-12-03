@@ -25,6 +25,9 @@
   --tabbar-h:64px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* 누르는 즉시 반응 — iOS 300ms 터치 지연·더블탭 확대 방지 */
+button,.tab,.seg button,.pick,.tchip,.chip,.next-opt,.next-alt,.slot-empty,.slot-addlink,.prow,.wk-cell,.mo-cell,.chev,.wk-chev,.btn-icon,[data-act]{touch-action:manipulation}
+button,.tchip,.chip,.pick,.next-opt,.tab{-webkit-user-select:none;user-select:none}
 html,body{margin:0;padding:0}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
@@ -62,7 +65,7 @@ h1,h2,h3,p{margin:0}
 
 /* ── layout ── */
 .wrap{max-width:820px;margin:0 auto;padding:14px 14px 8px}
-.view{animation:fade .18s ease-out}
+.view{animation:fade .12s ease-out}
 @keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
 
 /* ── date bar ── */
@@ -147,6 +150,9 @@ h1,h2,h3,p{margin:0}
   display:inline-flex;align-items:center;justify-content:center;gap:5px;letter-spacing:-.2px;
 }
 .btn:active{transform:scale(.985)}
+/* 누른 순간 바로 보이는 피드백 (터치 기기) */
+.tchip:active,.chip:active,.pick:active,.next-opt:active,.next-alt:active,.seg button:active,.mini-toggle button:active,.tab:active{transform:scale(.97);opacity:.86}
+.scard:active{background:#f8fbff}
 .btn-primary{background:var(--blue);color:#fff;box-shadow:0 6px 14px -9px rgba(47,111,237,1)}
 .btn-ghost{background:#f2f5fa;color:var(--ink-2);border:1px solid var(--line)}
 .btn-soft{background:var(--blue-soft);color:var(--blue-dark)}
@@ -265,13 +271,13 @@ h1,h2,h3,p{margin:0}
 .tab.on svg{stroke-width:2.1}
 
 /* ── sheet / modal ── */
-.backdrop{position:fixed;inset:0;background:rgba(14,24,40,.42);z-index:60;opacity:0;transition:opacity .18s;pointer-events:none}
+.backdrop{position:fixed;inset:0;background:rgba(14,24,40,.42);z-index:60;opacity:0;transition:opacity .1s linear;pointer-events:none}
 .backdrop.show{opacity:1;pointer-events:auto}
 .sheet{
   position:fixed;left:0;right:0;bottom:0;z-index:61;
   background:#fff;border-radius:20px 20px 0 0;
   max-height:92vh;display:flex;flex-direction:column;
-  transform:translateY(102%);transition:transform .22s cubic-bezier(.32,.72,.28,1);
+  transform:translateY(102%);transition:transform .13s cubic-bezier(.22,.9,.3,1);
   padding-bottom:env(safe-area-inset-bottom);
   box-shadow:0 -12px 40px -12px rgba(14,24,40,.4);
 }
@@ -819,7 +825,7 @@ h1,h2,h3,p{margin:0}
   /* GitHub Pages 정적 서빙 → 백엔드는 Apps Script JSON API. (?local=1 이면 브라우저 저장소 테스트 모드) */
   var GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
   var IS_GAS = !/[?&]local=1(&|$)/.test(window.location.search);
-  var APP_BUILD = 'v13-3';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
+  var APP_BUILD = 'v13-4';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
   var DEMO = /[?&]demo=1(&|$)/.test(window.location.search);
 
   var SLOT_START_MIN = 8 * 60 + 30;   // 08:30
@@ -1496,8 +1502,8 @@ h1,h2,h3,p{margin:0}
         if (p.id) {
           var idx = -1;
           for (var i = 0; i < s.patients.length; i++) if (s.patients[i].id === p.id) idx = i;
-          if (idx < 0) return { ok: false, error: '환자를 찾을 수 없습니다.' };
-          rec = Object.assign({}, s.patients[idx], p);
+          /* 서버(Code.gs saveRow_)와 같게: 없는 id면 새로 만든다 (id는 클라이언트가 정한 값 그대로) */
+          rec = idx < 0 ? Object.assign({ active: true, createdAt: nowStamp() }, p) : Object.assign({}, s.patients[idx], p);
         } else {
           rec = Object.assign({ id: uid(), active: true, createdAt: nowStamp() }, p);
           if (!String(rec.chartNo || '').trim()) rec.chartNo = nextChartNo(s);
@@ -1548,8 +1554,7 @@ h1,h2,h3,p{margin:0}
         if (sc.id) {
           var idx = -1;
           for (var j = 0; j < s.schedules.length; j++) if (s.schedules[j].id === sc.id) idx = j;
-          if (idx < 0) return { ok: false, error: '예약을 찾을 수 없습니다.' };
-          rec = Object.assign({}, s.schedules[idx], sc);
+          rec = idx < 0 ? Object.assign({ memo: '', createdAt: nowStamp() }, sc) : Object.assign({}, s.schedules[idx], sc);
         } else {
           rec = Object.assign({ id: uid(), memo: '', createdAt: nowStamp() }, sc);
         }
@@ -1579,8 +1584,7 @@ h1,h2,h3,p{margin:0}
         if (se.id) {
           var idx = -1;
           for (var i = 0; i < s.sessions.length; i++) if (s.sessions[i].id === se.id) idx = i;
-          if (idx < 0) return { ok: false, error: '회차 기록을 찾을 수 없습니다.' };
-          rec = Object.assign({}, s.sessions[idx], se);
+          rec = idx < 0 ? Object.assign({ sessionNo: 1, createdAt: nowStamp() }, se) : Object.assign({}, s.sessions[idx], se);
         } else {
           var nextNo = 1;
           mine.forEach(function (x) { if (Number(x.sessionNo) >= nextNo) nextNo = Number(x.sessionNo) + 1; });
@@ -1663,6 +1667,7 @@ h1,h2,h3,p{margin:0}
     patientCtx: null,
     nextCtx: null,
     loading: false,
+    gen: 0,
     token: ''
   };
 
@@ -1739,6 +1744,104 @@ h1,h2,h3,p{margin:0}
       return refresh().then(function () { render(); cacheWrite(); }).catch(function () { render(); });
     };
   }
+
+  /* ── 그리기 예약: 한 프레임에 여러 번 바뀌어도 한 번만 그린다 (입력·서버 응답 병합용) ── */
+  var paintQueued = false, paintJobs = [];
+  function queuePaint(fn) {
+    if (!fn) return;
+    if (paintJobs.indexOf(fn) < 0) paintJobs.push(fn);
+    if (paintQueued) return;
+    paintQueued = true;
+    var run = function () {
+      paintQueued = false;
+      var jobs = paintJobs; paintJobs = [];
+      for (var i = 0; i < jobs.length; i++) { try { jobs[i](); } catch (e) {} }
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run); else setTimeout(run, 16);
+  }
+
+  /* ── 쓰기 직렬화 ──
+     연타로 요청이 겹치면 GAS 잠금(LockService) 충돌·응답 순서 뒤바뀜이 생긴다.
+     화면은 이미 바뀌었으니 서버 요청만 한 줄로 세워 누른 순서대로 보낸다. */
+  var writeChain = Promise.resolve();
+  function queueWrite(fn) {
+    var run = writeChain.then(fn, fn);
+    writeChain = run.then(function () {}, function () {});
+    return run;
+  }
+
+  /* ── 낙관적 변경 세대 ──
+     서버 스냅샷을 받는 도중에 내가 먼저 화면을 바꿨다면 그 스냅샷은 옛 것이므로 버린다.
+     (안 그러면 방금 잡은 예약이 잠금 해제 직후 백그라운드 동기화에 지워진 것처럼 보인다) */
+  function bumpGen() { state.gen = (state.gen || 0) + 1; }
+
+  /* ── 서버 확정 레코드 병합 (id는 클라이언트가 정해 그대로 유지된다) ── */
+  var REC_FIELDS = {
+    patient: ['chartNo', 'name', 'birthDate', 'age', 'ageFromBirth', 'mainArea', 'goalSessions', 'notes', 'diagnosis', 'surgery', 'active'],
+    schedule: ['date', 'time', 'patientId', 'status', 'memo', 'txType', 'diagnosis'],
+    session: ['patientId', 'scheduleId', 'date', 'time', 'sessionNo', 'nrs', 's', 'o', 'a', 'p', 'i', 'e', 'bodyMarks', 'txType', 'diagnosis', 'surgery']
+  };
+  function recList(kind) {
+    return kind === 'patient' ? state.data.patients : (kind === 'schedule' ? state.data.schedules : state.data.sessions);
+  }
+  function recFind(kind, id) {
+    if (!id) return null;
+    var list = recList(kind);
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function recSig(kind, rec) {
+    var f = REC_FIELDS[kind] || [], out = [];
+    for (var i = 0; i < f.length; i++) {
+      var v = rec ? rec[f[i]] : null;
+      out.push(v === undefined || v === null ? '' : String(v));
+    }
+    return out.join('\u0001');
+  }
+  /** 서버가 id를 새로 발급한 경우(방어용) — 로컬 레코드와 참조를 새 id로 옮긴다 */
+  function adoptServerId(kind, oldId, newId) {
+    if (!oldId || !newId || oldId === newId) return;
+    var cur = recFind(kind, oldId);
+    if (!cur) return;
+    cur.id = newId;
+    if (kind === 'patient') {
+      state.data.schedules.forEach(function (x) { if (x.patientId === oldId) x.patientId = newId; });
+      state.data.sessions.forEach(function (x) { if (x.patientId === oldId) x.patientId = newId; });
+      if (state.detailId === oldId) state.detailId = newId;
+    } else if (kind === 'schedule') {
+      state.data.sessions.forEach(function (x) { if (x.scheduleId === oldId) x.scheduleId = newId; });
+    }
+  }
+  /** 서버 응답을 화면 깜빡임 없이 조용히 병합. 보이는 값이 달라졌을 때만 한 번 다시 그린다. */
+  function mergeServer(kind, rec, sentId) {
+    if (!rec || (!rec.id && !sentId)) return;
+    if (sentId && rec.id && rec.id !== sentId) adoptServerId(kind, sentId, rec.id);
+    var id = rec.id || sentId;
+    var cur = recFind(kind, id);
+    if (!cur) {
+      recList(kind).push(rec);
+      bumpGen(); cacheWrite(); queuePaint(render);
+      return;
+    }
+    var before = recSig(kind, cur);
+    for (var k in rec) if (Object.prototype.hasOwnProperty.call(rec, k)) cur[k] = rec[k];
+    var changed = recSig(kind, cur) !== before;
+    cacheWrite();
+    if (changed) queuePaint(render);
+  }
+  function nowMs() { return (window.performance && window.performance.now) ? window.performance.now() : Date.now(); }
+  /* 조작 → 화면 반영 지연 측정용 (앱 화면에는 영향 없음 · __mt.perf() 로 확인) */
+  var PERF_LOG = [];
+  function perfMark(label, t0) {
+    var e = { label: label, handler: +(nowMs() - t0).toFixed(1) };
+    PERF_LOG.push(e);
+    if (PERF_LOG.length > 30) PERF_LOG.shift();
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () { e.paint = +(nowMs() - t0).toFixed(1); });
+      });
+    }
+  }
   function newScheduleRec(o) {
     return {
       id: o.id || uid(),
@@ -1802,9 +1905,10 @@ h1,h2,h3,p{margin:0}
      ══════════════════════════════════════════ */
   function render() {
     renderAppbar();
-    renderSchedule();
-    renderCharts();
     renderTabs();
+    /* 지금 보이는 화면만 다시 그린다 — 숨은 탭까지 매번 다시 만들면 느려진다 */
+    if (state.tab === 'charts') renderCharts();
+    else renderSchedule();
   }
 
   function renderAppbar() {
@@ -1816,13 +1920,14 @@ h1,h2,h3,p{margin:0}
     } else {
       sub = state.detailId ? '환자 상세 차트' : '환자 차트';
     }
-    $('#appbarSub').textContent = sub;
+    var subEl = $('#appbarSub');
+    if (subEl.textContent !== sub) subEl.textContent = sub;
     var meta = '';
     if (DEMO) meta += '<span class="demo-chip">DEMO</span>';
     meta += '<span class="today-chip">' + todayChip() + '</span>';
     meta += '<button class="appbar-btn" data-act="scale-open" title="NRS·MMT 기준표" aria-label="NRS·MMT 기준표">📏</button>';
     meta += '<button class="appbar-btn" data-act="lock-menu" title="잠금 · PIN" aria-label="잠금 및 PIN 설정">🔒</button>';
-    $('#appbarMeta').innerHTML = meta;
+    if (meta !== renderAppbar._last) { $('#appbarMeta').innerHTML = meta; renderAppbar._last = meta; }
   }
 
   function renderTabs() {
@@ -2323,17 +2428,27 @@ h1,h2,h3,p{margin:0}
   /* ══════════════════════════════════════════
      시트(모달)
      ══════════════════════════════════════════ */
+  var sheetSeq = 0;
   function openSheet(html) {
+    sheetSeq++;
     $('#sheetInner').innerHTML = '<div class="grabber"></div>' + html;
     $('#backdrop').classList.add('show');
     $('#sheet').classList.add('show');
     document.body.style.overflow = 'hidden';
   }
   function closeSheet() {
+    var seq = ++sheetSeq;
     $('#backdrop').classList.remove('show');
     $('#sheet').classList.remove('show');
     document.body.style.overflow = '';
     state.booking = null; state.sessionCtx = null; state.patientCtx = null; soap = null;
+    /* 닫는 애니메이션(0.13s)이 끝나면 시트 내용을 비운다 — 닫힌 폼이 화면·낭독기에 남지 않게.
+       그 사이 새 시트가 열렸으면(seq 증가) 건드리지 않는다. */
+    setTimeout(function () {
+      if (seq !== sheetSeq) return;
+      if ($('#sheet').classList.contains('show')) return;
+      $('#sheetInner').innerHTML = '';
+    }, 160);
   }
   function toast(msg) {
     var el = $('#toast');
@@ -2805,6 +2920,45 @@ h1,h2,h3,p{margin:0}
     renderBookingBody();
   }
 
+  /* 검색 결과만 다시 그린다 — 입력칸은 그대로 두어 한글 조합·커서가 끊기지 않는다 */
+  function renderBookingResults() {
+    var b = state.booking;
+    var host = document.getElementById('bookingPickArea');
+    if (!b || !host) return;
+    var q = String(b.query || '').trim().toLowerCase();
+    var list = state.data.patients.filter(function (p) {
+      if (!q) return true;
+      return String(p.name || '').toLowerCase().indexOf(q) >= 0 ||
+        String(p.chartNo || '').toLowerCase().indexOf(q) >= 0 ||
+        String(p.mainArea || '').toLowerCase().indexOf(q) >= 0;
+    });
+    var h = '';
+    if (b.patientId && q) {
+      var sel = patientById(b.patientId);
+      if (sel) {
+        var asc = sessionsOf(sel.id).slice().sort(bySessionAsc);
+        h += '<div class="sel-box"><span class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:14px">' + esc(String(sel.name).slice(0, 1)) + '</span>' +
+          '<div><div class="nm">' + esc(sel.name) + (ageText(sel) ? ' · ' + esc(ageText(sel)) : '') + '</div>' +
+          '<div class="mt">#' + esc(sel.chartNo) + ' · ' + esc(sel.mainArea || '부위 미지정') + ' · ' + asc.length + (sel.goalSessions ? '/' + sel.goalSessions : '') + '회</div></div></div>';
+      }
+    }
+    if (!list.length) {
+      h += '<div class="empty" style="padding:24px 14px"><div class="t">환자를 찾을 수 없습니다</div><div class="s">신규 환자로 등록한 뒤 예약할 수 있어요</div></div>';
+    } else {
+      h += '<div class="pick-label">환자 선택</div><div class="pick-list" id="bookingList">';
+      list.forEach(function (p) {
+        var cnt = sessionsOf(p.id).length;
+        h += '<button class="pick' + (b.patientId === p.id ? ' on' : '') + '" data-act="pick-patient" data-id="' + p.id + '">' +
+          '<span class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:14px">' + esc(String(p.name || '?').slice(0, 1)) + '</span>' +
+          '<span><span class="nm">' + esc(p.name) + '</span><span class="mt" style="display:block">' + esc(ageText(p) || '') +
+          (ageText(p) ? ' · ' : '') + '#' + esc(p.chartNo) + ' · ' + esc(p.mainArea || '부위 미지정') + '</span></span>' +
+          (p.goalSessions ? '<span class="rt">' + cnt + '/' + p.goalSessions + '회</span>' : '<span class="rt">' + cnt + '회</span>') + '</button>';
+      });
+      h += '</div>';
+    }
+    host.innerHTML = h;
+  }
+
   function renderBookingBody() {
     var b = state.booking;
     if (!b) return;
@@ -2812,36 +2966,7 @@ h1,h2,h3,p{margin:0}
     if (b.mode === 'pick') {
       h += '<div class="searchbar" style="margin-bottom:10px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
         '<input id="bookingSearch" type="search" placeholder="이름 · 차트번호 · 치료부위 검색" value="' + esc(b.query) + '" autocomplete="off"></div>';
-      var q = b.query.trim().toLowerCase();
-      var list = state.data.patients.filter(function (p) {
-        if (!q) return true;
-        return String(p.name || '').toLowerCase().indexOf(q) >= 0 ||
-          String(p.chartNo || '').toLowerCase().indexOf(q) >= 0 ||
-          String(p.mainArea || '').toLowerCase().indexOf(q) >= 0;
-      });
-      if (b.patientId && q) {
-        var sel = patientById(b.patientId);
-        if (sel) {
-          var asc = sessionsOf(sel.id).slice().sort(bySessionAsc);
-          h += '<div class="sel-box"><span class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:14px">' + esc(String(sel.name).slice(0, 1)) + '</span>' +
-            '<div><div class="nm">' + esc(sel.name) + (ageText(sel) ? ' · ' + esc(ageText(sel)) : '') + '</div>' +
-            '<div class="mt">#' + esc(sel.chartNo) + ' · ' + esc(sel.mainArea || '부위 미지정') + ' · ' + asc.length + (sel.goalSessions ? '/' + sel.goalSessions : '') + '회</div></div></div>';
-        }
-      }
-      if (!list.length) {
-        h += '<div class="empty" style="padding:24px 14px"><div class="t">환자를 찾을 수 없습니다</div><div class="s">신규 환자로 등록한 뒤 예약할 수 있어요</div></div>';
-      } else {
-        h += '<div class="pick-label">환자 선택</div><div class="pick-list" id="bookingList">';
-        list.forEach(function (p) {
-          var asc = sessionsOf(p.id).length;
-          h += '<button class="pick' + (b.patientId === p.id ? ' on' : '') + '" data-act="pick-patient" data-id="' + p.id + '">' +
-            '<span class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:14px">' + esc(String(p.name || '?').slice(0, 1)) + '</span>' +
-            '<span><span class="nm">' + esc(p.name) + '</span><span class="mt" style="display:block">' + esc(ageText(p) || '') +
-            (ageText(p) ? ' · ' : '') + '#' + esc(p.chartNo) + ' · ' + esc(p.mainArea || '부위 미지정') + '</span></span>' +
-            (p.goalSessions ? '<span class="rt">' + asc + '/' + p.goalSessions + '회</span>' : '<span class="rt">' + asc + '회</span>') + '</button>';
-        });
-        h += '</div>';
-      }
+      h += '<span id="bookingPickArea"></span>';
     } else {
       h += '<div class="form">' +
         '<div class="grid-2">' +
@@ -2857,15 +2982,19 @@ h1,h2,h3,p{margin:0}
         '</div>';
     }
     $('#bookingBody').innerHTML = h;
+    if (state.booking.mode === 'pick') { renderBookingResults(); }
     if (state.booking.mode === 'new') { renderSurgPicker('np'); renderDxPicker('np'); }
+    refreshBookingSave();
+  }
+
+  /** 예약 등록 버튼 글자만 갱신 — 환자를 고를 때마다 모달 전체를 다시 그리지 않는다 */
+  function refreshBookingSave() {
+    var b = state.booking;
     var saveBtn = document.getElementById('bookingSave');
-    if (saveBtn) {
-      if (state.booking.mode === 'new') saveBtn.textContent = '등록 후 예약';
-      else {
-        var selP = state.booking.patientId ? patientById(state.booking.patientId) : null;
-        saveBtn.textContent = selP ? selP.name + ' 예약 등록' : '예약 등록';
-      }
-    }
+    if (!b || !saveBtn) return;
+    if (b.mode === 'new') { saveBtn.textContent = '등록 후 예약'; return; }
+    var selP = b.patientId ? patientById(b.patientId) : null;
+    saveBtn.textContent = selP ? selP.name + ' 예약 등록' : '예약 등록';
   }
 
   /* ── 치료 종류 칩 (예약 · 회차 공통) ── */
@@ -2997,15 +3126,17 @@ h1,h2,h3,p{margin:0}
     var rec = newScheduleRec({ date: date, time: time, patientId: ctx.patientId, txType: ctx.txType || '' });
     var p = patientById(ctx.patientId);
     state.data.schedules.push(rec);
+    bumpGen();
     closeSheet();
     render();
     toast((p ? p.name : '환자') + ' · ' + dateLabel(date) + '(' + dowLabel(date) + ') ' + timeLabel(time) + ' 예약 등록');
-    API.saveSchedule({ id: rec.id, date: rec.date, time: rec.time, patientId: rec.patientId, status: '예약', txType: rec.txType })
-      .then(function (res) {
-        if (!res || !res.ok) throw new Error((res && res.error) || '예약 등록에 실패했습니다.');
-        replaceById(state.data.schedules, res.schedule);
-        cacheWrite(); render();
-      }).catch(failRestore('예약을 저장하지 못했어요'));
+    queueWrite(function () {
+      return API.saveSchedule({ id: rec.id, date: rec.date, time: rec.time, patientId: rec.patientId, status: '예약', txType: rec.txType })
+        .then(function (res) {
+          if (!res || !res.ok) throw new Error((res && res.error) || '예약 등록에 실패했습니다.');
+          mergeServer('schedule', res.schedule, rec.id);
+        });
+    }).catch(failRestore('예약을 저장하지 못했어요'));
   }
 
   function tryNext(pid, baseDate, baseTime, offset, txType) {
@@ -3297,16 +3428,12 @@ h1,h2,h3,p{margin:0}
      동작
      ══════════════════════════════════════════ */
   function refresh() {
+    var gen = state.gen || 0;
     return API.getDashboardData().then(function (res) {
       if (!res || res.ok === false) throw new Error((res && res.error) || '데이터를 불러오지 못했습니다.');
-      state.data = {
-        patients: (res.patients || []).map(function (p) {
-          if (p.birthDate === undefined) p.birthDate = '';
-          return p;
-        }),
-        schedules: res.schedules || [],
-        sessions: (res.sessions || []).map(normSessionRec)
-      };
+      /* 받는 사이에 내가 먼저 화면을 바꿨다면 이 스냅샷은 옛 것 — 방금 한 조작을 되돌리지 않는다 */
+      if ((state.gen || 0) !== gen) return res;
+      applyData(res);
       return res;
     });
   }
@@ -3539,7 +3666,7 @@ h1,h2,h3,p{margin:0}
     'pick-patient': function (el) {
       if (!state.booking) return;
       state.booking.patientId = el.getAttribute('data-id');
-      renderBookingBody();
+      renderBookingResults(); refreshBookingSave();
     },
     'save-booking': function () {
       var b = state.booking;
@@ -3556,17 +3683,19 @@ h1,h2,h3,p{margin:0}
         var sch = newScheduleRec({ date: b.date, time: b.time, patientId: data.id, txType: (b.txTypes || []).join(', '), diagnosis: (b.dx || []).join(', ') });
         state.data.patients.push(pat);
         state.data.schedules.push(sch);
+        bumpGen();
         closeSheet();
         render();
         toast(pat.name + ' · ' + timeLabel(b.time) + ' 예약 등록');
-        API.savePatient(data).then(function (res) {
-          if (!res || !res.ok) throw new Error((res && res.error) || '환자 등록에 실패했습니다.');
-          replaceById(state.data.patients, res.patient);
-          return API.saveSchedule({ id: sch.id, date: sch.date, time: sch.time, patientId: res.patient.id, status: '예약', txType: sch.txType, diagnosis: sch.diagnosis });
-        }).then(function (r2) {
-          if (!r2 || !r2.ok) throw new Error((r2 && r2.error) || '예약 등록에 실패했습니다.');
-          replaceById(state.data.schedules, r2.schedule);
-          cacheWrite(); render();
+        queueWrite(function () {
+          return API.savePatient(data).then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '환자 등록에 실패했습니다.');
+            mergeServer('patient', res.patient, data.id);
+            return API.saveSchedule({ id: sch.id, date: sch.date, time: sch.time, patientId: (res.patient && res.patient.id) || data.id, status: '예약', txType: sch.txType, diagnosis: sch.diagnosis });
+          }).then(function (r2) {
+            if (!r2 || !r2.ok) throw new Error((r2 && r2.error) || '예약 등록에 실패했습니다.');
+            mergeServer('schedule', r2.schedule, sch.id);
+          });
         }).catch(failRestore('신규 환자·예약을 저장하지 못했어요'));
         return;
       }
@@ -3574,15 +3703,17 @@ h1,h2,h3,p{margin:0}
       var selPat = patientById(b.patientId);
       var sc = newScheduleRec({ date: b.date, time: b.time, patientId: b.patientId, txType: (b.txTypes || []).join(', '), diagnosis: selPat ? (selPat.diagnosis || '') : '' });
       state.data.schedules.push(sc);
+      bumpGen();
       closeSheet();
       render();
       toast((selPat ? selPat.name : '환자') + ' · ' + timeLabel(b.time) + ' 예약 등록');
-      API.saveSchedule({ id: sc.id, date: sc.date, time: sc.time, patientId: sc.patientId, status: '예약', txType: sc.txType, diagnosis: sc.diagnosis })
-        .then(function (res) {
-          if (!res || !res.ok) throw new Error((res && res.error) || '예약 등록에 실패했습니다.');
-          replaceById(state.data.schedules, res.schedule);
-          cacheWrite(); render();
-        }).catch(failRestore('예약을 저장하지 못했어요'));
+      queueWrite(function () {
+        return API.saveSchedule({ id: sc.id, date: sc.date, time: sc.time, patientId: sc.patientId, status: '예약', txType: sc.txType, diagnosis: sc.diagnosis })
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '예약 등록에 실패했습니다.');
+            mergeServer('schedule', res.schedule, sc.id);
+          });
+      }).catch(failRestore('예약을 저장하지 못했어요'));
     },
     'save-patient': function () {
       var data = readPatientForm('pf');
@@ -3598,15 +3729,17 @@ h1,h2,h3,p{margin:0}
       if (!data.id) data.id = uid();
       var rec = newPatientRec(data, before);
       if (before) replaceById(state.data.patients, rec); else state.data.patients.push(rec);
+      bumpGen();
       if (state.tab === 'charts' && state.detailId) state.detailId = rec.id;
       closeSheet();
       render();
       toast('환자 정보를 저장했어요');
-      API.savePatient(data).then(function (res) {
-        if (!res || !res.ok) throw new Error((res && res.error) || '저장에 실패했습니다.');
-        replaceById(state.data.patients, res.patient);
-        if (state.tab === 'charts' && state.detailId) state.detailId = res.patient.id;
-        cacheWrite(); render();
+      queueWrite(function () {
+        return API.savePatient(data).then(function (res) {
+          if (!res || !res.ok) throw new Error((res && res.error) || '저장에 실패했습니다.');
+          mergeServer('patient', res.patient, data.id);
+          if (state.tab === 'charts' && state.detailId) state.detailId = (res.patient && res.patient.id) || rec.id;
+        });
       }).catch(function (e) {
         if (prev) replaceById(state.data.patients, prev); else dropById(state.data.patients, rec.id);
         render();
@@ -3646,15 +3779,17 @@ h1,h2,h3,p{margin:0}
       var prevStatus = s.status;
       s.status = st;
       s.updatedAt = nowStamp();
+      bumpGen();
       state.openMenu = null;
       render();
       toast('상태를 "' + st + '"(으)로 변경했어요');
-      API.saveSchedule({ id: s.id, date: s.date, time: s.time, patientId: s.patientId, status: st })
-        .then(function (res) {
-          if (!res || !res.ok) throw new Error((res && res.error) || '상태 변경 실패');
-          replaceById(state.data.schedules, res.schedule);
-          cacheWrite(); render();
-        }).catch(function (e) {
+      queueWrite(function () {
+        return API.saveSchedule({ id: s.id, date: s.date, time: s.time, patientId: s.patientId, status: st })
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '상태 변경 실패');
+            mergeServer('schedule', res.schedule, id);
+          });
+      }).catch(function (e) {
           s.status = prevStatus;
           render();
           toast('상태를 저장하지 못했어요 · ' + ((e && e.message) || '연결을 확인해 주세요'));
@@ -3669,12 +3804,15 @@ h1,h2,h3,p{margin:0}
       if (!window.confirm((p ? p.name + ' · ' : '') + (timeLabel(s.time) || '시간 미지정') + ' 예약을 삭제할까요?')) return;
       var at = state.data.schedules.indexOf(s);
       state.data.schedules.splice(at, 1);
+      bumpGen();
       state.openMenu = null;
       render();
       toast('예약을 삭제했어요');
-      API.deleteSchedule(id).then(function (res) {
-        if (!res || !res.ok) throw new Error((res && res.error) || '삭제하지 못했어요');
-        cacheWrite();
+      queueWrite(function () {
+        return API.deleteSchedule(id).then(function (res) {
+          if (!res || !res.ok) throw new Error((res && res.error) || '삭제하지 못했어요');
+          cacheWrite();
+        });
       }).catch(function (e) {
         state.data.schedules.splice(at, 0, s);
         render();
@@ -3691,14 +3829,16 @@ h1,h2,h3,p{margin:0}
       if (s.status === '완료') { go(); return; }
       s.status = '완료';
       s.updatedAt = nowStamp();
+      bumpGen();
       render();
       go();
-      API.saveSchedule({ id: s.id, date: s.date, time: s.time, patientId: s.patientId, status: '완료' })
-        .then(function (res) {
-          if (!res || !res.ok) throw new Error((res && res.error) || '상태 변경 실패');
-          replaceById(state.data.schedules, res.schedule);
-          cacheWrite(); render();
-        }).catch(failRestore('완료로 바꾸지 못했어요'));
+      queueWrite(function () {
+        return API.saveSchedule({ id: s.id, date: s.date, time: s.time, patientId: s.patientId, status: '완료' })
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '상태 변경 실패');
+            mergeServer('schedule', res.schedule, s.id);
+          });
+      }).catch(failRestore('완료로 바꾸지 못했어요'));
     },
     'time-fix': function (el) {
       var s = scheduleById(el.getAttribute('data-id'));
@@ -3712,15 +3852,17 @@ h1,h2,h3,p{margin:0}
       var oldTime = s.time;
       s.time = t;
       s.updatedAt = nowStamp();
+      bumpGen();
       closeSheet();
       render();
       toast(timeLabel(t) + '(으)로 시간을 정했어요');
-      API.saveSchedule({ id: s.id, date: s.date, time: t, patientId: s.patientId, status: s.status })
-        .then(function (res) {
-          if (!res || !res.ok) throw new Error((res && res.error) || '시간을 저장하지 못했어요');
-          replaceById(state.data.schedules, res.schedule);
-          cacheWrite(); render();
-        }).catch(function (e) {
+      queueWrite(function () {
+        return API.saveSchedule({ id: s.id, date: s.date, time: t, patientId: s.patientId, status: s.status })
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '시간을 저장하지 못했어요');
+            mergeServer('schedule', res.schedule, s.id);
+          });
+      }).catch(function (e) {
           s.time = oldTime;
           render();
           toast('시간을 저장하지 못했어요 · ' + ((e && e.message) || '연결을 확인해 주세요'));
@@ -3827,6 +3969,7 @@ h1,h2,h3,p{margin:0}
       if (!payload.id) payload.id = rec.id;   // 새 회차도 이 id로 저장 → 성공 후 같은 레코드로 교체(중복 방지)
       replaceById(state.data.sessions, rec);
       if (schId) { var sc0 = scheduleById(schId); if (sc0) { sc0.status = '완료'; sc0.updatedAt = nowStamp(); } }
+      bumpGen();
       closeSheet();
       render();
       toast('회차 기록을 저장했어요');
@@ -3839,11 +3982,12 @@ h1,h2,h3,p{margin:0}
           txType: payload.txType
         });
       }
-      API.saveSession(payload).then(function (res) {
-        if (!res || !res.ok) throw new Error((res && res.error) || '저장에 실패했습니다.');
-        replaceById(state.data.sessions, res.session);
-        if (state.tab === 'charts') state.detailId = pid;
-        cacheWrite(); render();
+      queueWrite(function () {
+        return API.saveSession(payload).then(function (res) {
+          if (!res || !res.ok) throw new Error((res && res.error) || '저장에 실패했습니다.');
+          mergeServer('session', res.session, payload.id);
+          if (state.tab === 'charts') state.detailId = pid;
+        });
       }).catch(function (e) {
         state.data.sessions = snap;
         if (schSnap) replaceById(state.data.schedules, schSnap);
@@ -3859,11 +4003,14 @@ h1,h2,h3,p{margin:0}
       for (var i = 0; i < state.data.sessions.length; i++) if (state.data.sessions[i].id === id) at = i;
       if (at < 0) return;
       var removed = state.data.sessions.splice(at, 1)[0];
+      bumpGen();
       render();
       toast('회차 기록을 삭제했어요');
-      API.deleteSession(id).then(function (res) {
-        if (!res || !res.ok) throw new Error((res && res.error) || '삭제하지 못했어요');
-        cacheWrite();
+      queueWrite(function () {
+        return API.deleteSession(id).then(function (res) {
+          if (!res || !res.ok) throw new Error((res && res.error) || '삭제하지 못했어요');
+          cacheWrite();
+        });
       }).catch(function (e) {
         state.data.sessions.splice(at, 0, removed);
         render();
@@ -3882,12 +4029,15 @@ h1,h2,h3,p{margin:0}
       state.data.patients.splice(pAt, 1);
       state.data.schedules = state.data.schedules.filter(function (x) { return x.patientId !== id; });
       state.data.sessions = state.data.sessions.filter(function (x) { return x.patientId !== id; });
+      bumpGen();
       state.detailId = null;
       render();
       toast('환자를 삭제했어요');
-      API.deletePatient(id).then(function (res) {
-        if (!res || !res.ok) throw new Error((res && res.error) || '삭제하지 못했어요');
-        cacheWrite();
+      queueWrite(function () {
+        return API.deletePatient(id).then(function (res) {
+          if (!res || !res.ok) throw new Error((res && res.error) || '삭제하지 못했어요');
+          cacheWrite();
+        });
       }).catch(function (e) {
         state.data.patients.splice(pAt, 0, p);
         state.data.schedules = sKeep;
@@ -3932,7 +4082,7 @@ h1,h2,h3,p{margin:0}
         if (el.disabled) return;
         ev.preventDefault();
         var fn = actions[act];
-        if (fn) fn(el, ev);
+        if (fn) { var t0 = nowMs(); fn(el, ev); perfMark(act, t0); }
         return;
       }
       el = el.parentElement;
@@ -3946,18 +4096,12 @@ h1,h2,h3,p{margin:0}
     if (!t || !t.id) return;
     if (t.id === 'searchInput') {
       state.search = t.value;
-      renderPatientList();
+      queuePaint(renderPatientList);   // 한 프레임에 한 번만 — 타자마다 목록 전체를 다시 만들지 않는다
       return;
     }
     if (t.id === 'bookingSearch' && state.booking) {
       state.booking.query = t.value;
-      var host = document.getElementById('bookingBody');
-      var scroll = host ? host.scrollTop : 0;
-      renderBookingBody();
-      var inp = document.getElementById('bookingSearch');
-      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-      var h2 = document.getElementById('bookingBody');
-      if (h2) h2.scrollTop = scroll;
+      queuePaint(renderBookingResults);   // 검색 결과만 · 입력칸은 그대로
       return;
     }
     if (t.id === 'seNrs') {
@@ -4045,7 +4189,8 @@ h1,h2,h3,p{margin:0}
     state: state, refresh: refresh, render: render, demo: DEMO, gas: IS_GAS,
     hashPin: hashPin, localPinHash: localPinHash, submitPin: submitPin, lockNow: lockNow, openApp: openApp,
     birthFromInput: birthFromInput, calcAge: calcAge, ageText: ageText,
-    getSoap: function () { return soap; }, parseMarks: parseMarks, birthHint: birthHint
+    getSoap: function () { return soap; }, parseMarks: parseMarks, birthHint: birthHint,
+    perf: function () { return PERF_LOG.slice(); }, mergeServer: mergeServer, queueWrite: queueWrite
   };
 })();
 </script>
@@ -4061,7 +4206,7 @@ h1,h2,h3,p{margin:0}
   /* 새 버전이 배포되면(APP_BUILD 가 다르면) 한 번만 새로 고쳐 최신 화면으로 바꾼다.
      입력 중(시트가 열려 있거나 입력창에 초점)일 때는 건너뛰고 다음 실행에 받는다. */
   (function () {
-    var mine = 'v13-3';
+    var mine = 'v13-4';
     window.addEventListener('load', function () {
       setTimeout(function () {
         if (!navigator.onLine) return;

@@ -4,7 +4,7 @@
  * · 같은 출처(GitHub Pages) 정적 파일만 캐시한다.
  * · GAS API(script.google.com) 요청은 건드리지 않는다 — 항상 네트워크로 최신 데이터.
  */
-var CACHE = 'mt-shell-v13-3';
+var CACHE = 'mt-shell-v13-4';
 var ASSETS = [
   './',
   './index.html',
