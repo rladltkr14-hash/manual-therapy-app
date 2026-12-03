@@ -599,6 +599,28 @@ h1,h2,h3,p{margin:0}
 .rom-item{font-size:12px;color:var(--ink-2);font-weight:600;background:#f6f9fd;border:1px solid #e8eef7;border-radius:8px;padding:3px 7px;letter-spacing:-.2px}
 .rom-item b{color:var(--muted);font-weight:700;margin-right:3px}
 .rom-item em{font-style:normal;font-weight:800;color:var(--blue-dark);font-variant-numeric:tabular-nums}
+.rom-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.rom-box{margin-top:8px;border:1px solid #d9e5f8;border-radius:12px;padding:10px 11px;background:#f7faff}
+.rom-box-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;font-size:11.5px;font-weight:800;color:var(--blue-dark)}
+.rom-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.rom-chip{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation;line-height:1.2}
+.rom-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rom-chip.mv{font-size:11.5px;padding:4px 8px;background:#fff}
+.rom-chip.mv.on{background:#e7f0ff;border-color:var(--blue);color:var(--blue-dark)}
+.rom-lr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.rom-side{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.rom-side-hd{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--ink-2);margin-bottom:4px}
+.rom-pct{font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;background:#eef2f8;color:var(--muted);font-variant-numeric:tabular-nums}
+.rom-pct.ok{background:#e7f7ef;color:#0a7a55}
+.rom-pct.mid{background:#e7f0ff;color:#1d4ed8}
+.rom-pct.low{background:#fef2f2;color:#c83434}
+.rom-side-in{display:flex;align-items:center;gap:4px}
+.rom-side-in input{width:100%;min-width:0;border:0;outline:0;font-size:16px;font-weight:800;color:var(--ink);background:transparent;padding:2px 0;font-variant-numeric:tabular-nums}
+.rom-side-in span{font-size:12px;font-weight:700;color:var(--muted)}
+.rom-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.rom-norm{font-size:11.5px;font-weight:700;color:var(--muted)}
+.rom-add-btn{border:0;background:var(--blue);color:#fff;border-radius:9px;padding:7px 13px;font-size:12.5px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.rom-add-btn:active{transform:scale(.97);opacity:.9}
 .mo-txsum{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:9px 11px;margin-top:10px;box-shadow:var(--shadow)}
 .mo-txsum .hd{font-size:12px;font-weight:800;color:var(--ink-2);margin-bottom:6px;letter-spacing:-.2px}
 .mo-txrow{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed var(--line);font-size:12.5px}
@@ -825,11 +847,11 @@ h1,h2,h3,p{margin:0}
   /* GitHub Pages 정적 서빙 → 백엔드는 Apps Script JSON API. (?local=1 이면 브라우저 저장소 테스트 모드) */
   var GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
   var IS_GAS = !/[?&]local=1(&|$)/.test(window.location.search);
-  var APP_BUILD = 'v13-4';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
+  var APP_BUILD = 'v13-5';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
   var DEMO = /[?&]demo=1(&|$)/.test(window.location.search);
 
   var SLOT_START_MIN = 8 * 60 + 30;   // 08:30
-  var SLOT_COUNT = 18;                // 08:30 … 17:00 시작 (17:30 종료)
+  var SLOT_COUNT = 19;                // 08:30 … 17:30 시작 (18:00 종료) — 17:30 막차 대비
   var LUNCH = ['12:30', '13:00'];
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var LS_KEY = DEMO ? 'mt_app_demo_v3' : 'mt_app_v1';
@@ -2016,7 +2038,7 @@ h1,h2,h3,p{margin:0}
   }
 
   /* ══════════════════════════════════════════
-     주간 뷰 — 월~토 × 08:30~17:30
+     주간 뷰 — 월~토 × 08:30~18:00 (17:30 막차 포함)
      ══════════════════════════════════════════ */
   function renderWeek() {
     var start = weekStartOf(state.date);
@@ -2767,12 +2789,86 @@ h1,h2,h3,p{margin:0}
 
   var ROM_TABLE = [
     ['어깨', [['굴곡', '180°'], ['신전', '60°'], ['외전', '180°'], ['외회전', '90°'], ['내회전', '70°']]],
-    ['팔꿈치', [['굴곡', '150°'], ['신전', '0°']]],
-    ['손목', [['굴곡', '80°'], ['신전', '70°']]],
-    ['고관절', [['굴곡', '120°'], ['신전', '20°'], ['외전', '45°']]],
     ['무릎', [['굴곡', '135°'], ['신전', '0°']]],
-    ['발목', [['배굴', '20°'], ['저굴', '50°']]]
+    ['고관절', [['굴곡', '120°'], ['신전', '20°'], ['외전', '45°'], ['내전', '30°'], ['외회전', '45°'], ['내회전', '45°']]],
+    ['목(경추)', [['굴곡', '45°'], ['신전', '55°'], ['측굴', '45°'], ['회전', '70°']]],
+    ['허리(요추)', [['굴곡', '60°'], ['신전', '25°'], ['측굴', '25°'], ['회전', '30°']]],
+    ['발목', [['배굴', '20°'], ['저굴', '50°'], ['내번', '35°'], ['외번', '15°']]],
+    ['팔꿈치', [['굴곡', '150°'], ['신전', '0°']]],
+    ['손목', [['굴곡', '80°'], ['신전', '70°']]]
   ];
+  var romState = { open: false, jIdx: 0, mIdx: 0 };
+
+  function romNormNum(degStr) {
+    var n = parseFloat(String(degStr || '').replace(/[^0-9.]/g, ''));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function romPctInfo(valStr, norm) {
+    var s = String(valStr || '').trim();
+    if (!s) return { text: '—', cls: '', label: '' };
+    var v = parseFloat(s);
+    if (isNaN(v)) return { text: '—', cls: '', label: '' };
+    if (norm <= 0) {
+      if (v <= 0) return { text: '정상', cls: 'ok', label: v + '°(정상)' };
+      return { text: '제한 ' + v + '°', cls: 'low', label: v + '°(제한)' };
+    }
+    var pct = Math.round((v / norm) * 100);
+    var cls = pct >= 85 ? 'ok' : (pct >= 60 ? 'mid' : 'low');
+    return { text: pct + '%', cls: cls, label: v + '°(' + pct + '%)' };
+  }
+
+  function updateRomPctDisplay() {
+    var g = ROM_TABLE[romState.jIdx] || ROM_TABLE[0];
+    var m = g[1][romState.mIdx] || g[1][0];
+    var norm = romNormNum(m[1]);
+    var lEl = document.getElementById('romL'), rEl = document.getElementById('romR');
+    var lp = document.getElementById('romLPct'), rp = document.getElementById('romRPct');
+    if (lp && lEl) {
+      var li = romPctInfo(lEl.value, norm);
+      lp.textContent = li.text;
+      lp.className = 'rom-pct' + (li.cls ? ' ' + li.cls : '');
+    }
+    if (rp && rEl) {
+      var ri = romPctInfo(rEl.value, norm);
+      rp.textContent = ri.text;
+      rp.className = 'rom-pct' + (ri.cls ? ' ' + ri.cls : '');
+    }
+  }
+
+  function renderRomBox() {
+    var wrap = document.getElementById('romWrap');
+    if (!wrap) return;
+    if (!romState.open) { wrap.innerHTML = ''; return; }
+    var g = ROM_TABLE[romState.jIdx] || ROM_TABLE[0];
+    var moves = g[1];
+    if (romState.mIdx >= moves.length) romState.mIdx = 0;
+    var mv = moves[romState.mIdx];
+    var jHtml = '';
+    ROM_TABLE.forEach(function (item, idx) {
+      jHtml += '<button type="button" class="rom-chip' + (idx === romState.jIdx ? ' on' : '') + '" data-act="rom-joint" data-idx="' + idx + '">' + esc(item[0]) + '</button>';
+    });
+    var mHtml = '';
+    moves.forEach(function (item, idx) {
+      mHtml += '<button type="button" class="rom-chip mv' + (idx === romState.mIdx ? ' on' : '') + '" data-act="rom-move" data-idx="' + idx + '">' + esc(item[0]) + ' ' + esc(item[1]) + '</button>';
+    });
+    wrap.innerHTML =
+      '<div class="rom-box">' +
+        '<div class="rom-box-hd"><span>📐 ROM 각도 빠른 입력 (L/R)</span><span style="font-weight:700;color:var(--muted)">정상 ' + esc(mv[1]) + '</span></div>' +
+        '<div class="rom-chips">' + jHtml + '</div>' +
+        '<div class="rom-chips">' + mHtml + '</div>' +
+        '<div class="rom-lr">' +
+          '<div class="rom-side"><div class="rom-side-hd"><span>L (좌측)</span><span class="rom-pct" id="romLPct">—</span></div>' +
+            '<div class="rom-side-in"><input type="text" id="romL" inputmode="decimal" pattern="[0-9.]*" placeholder="0"><span>°</span></div></div>' +
+          '<div class="rom-side"><div class="rom-side-hd"><span>R (우측)</span><span class="rom-pct" id="romRPct">—</span></div>' +
+            '<div class="rom-side-in"><input type="text" id="romR" inputmode="decimal" pattern="[0-9.]*" placeholder="0"><span>°</span></div></div>' +
+        '</div>' +
+        '<div class="rom-foot">' +
+          '<span class="rom-norm">' + esc(g[0]) + ' ' + esc(mv[0]) + ' · 정상 ' + esc(mv[1]) + '</span>' +
+          '<button type="button" class="rom-add-btn" data-act="rom-add">+ O 소견에 추가</button>' +
+        '</div>' +
+      '</div>';
+  }
 
   function scaleBodyHtml(tab) {
     if (tab === 'rom') {
@@ -3304,6 +3400,9 @@ h1,h2,h3,p{margin:0}
       '<div class="soap-head"><span class="soap-pill o">O · 객관적 소견</span><span class="soap-sub">시진·촉진·ROM·MMT·특수검사 · 바디차트</span>' +
       '<button type="button" class="crit-btn" data-act="scale-open" data-tab="mmt">📏 MMT 기준표</button></div>' +
       '<textarea id="seO" rows="3" placeholder="예: 요추 굴곡 55°, 신전 15°. L4-5 극돌기 압통. SLR 우측 65°. MMT 복횡근 3/5">' + esc(edit ? edit.o : '') + '</textarea>' +
+      '<div class="rom-toggle-row"><button type="button" class="crit-btn" data-act="rom-toggle">📐 ROM 각도 입력 (L/R)</button>' +
+      '<button type="button" class="crit-btn" data-act="scale-open" data-tab="rom">📏 ROM 정상치 표</button></div>' +
+      '<div id="romWrap"></div>' +
       '<div class="body-chart" id="bodyChart"></div>' +
       '</div>';
 
@@ -3652,6 +3751,41 @@ h1,h2,h3,p{margin:0}
     },
     'scale-open': function (el) { openScalePop(el.getAttribute('data-tab')); },
     'scale-close': function () { closeScalePop(); },
+    'rom-toggle': function () {
+      romState.open = !romState.open;
+      renderRomBox();
+    },
+    'rom-joint': function (el) {
+      romState.jIdx = parseInt(el.getAttribute('data-idx'), 10) || 0;
+      romState.mIdx = 0;
+      renderRomBox();
+    },
+    'rom-move': function (el) {
+      romState.mIdx = parseInt(el.getAttribute('data-idx'), 10) || 0;
+      renderRomBox();
+    },
+    'rom-add': function () {
+      var g = ROM_TABLE[romState.jIdx] || ROM_TABLE[0];
+      var mv = g[1][romState.mIdx] || g[1][0];
+      var norm = romNormNum(mv[1]);
+      var lEl = document.getElementById('romL'), rEl = document.getElementById('romR');
+      var li = romPctInfo(lEl ? lEl.value : '', norm);
+      var ri = romPctInfo(rEl ? rEl.value : '', norm);
+      var parts = [];
+      if (li.label) parts.push('L ' + li.label);
+      if (ri.label) parts.push('R ' + ri.label);
+      if (!parts.length) { toast('좌(L) 또는 우(R) 각도를 입력해 주세요'); return; }
+      var line = 'ROM ' + g[0] + ' ' + mv[0] + ' ' + parts.join(' / ') + ' [정상 ' + mv[1] + ']';
+      var ta = document.getElementById('seO');
+      if (ta) {
+        var base = String(ta.value || '').replace(/\s+$/, '');
+        ta.value = base ? base + '\n' + line : line;
+      }
+      if (lEl) lEl.value = '';
+      if (rEl) rEl.value = '';
+      updateRomPctDisplay();
+      toast('O 소견에 ROM 추가됨');
+    },
     'scale-tab': function (el) {
       var t = el.getAttribute('data-tab');
       scaleTab = (t === 'mmt' || t === 'rom') ? t : 'nrs';
@@ -4115,6 +4249,10 @@ h1,h2,h3,p{margin:0}
       updateBirthHint(t.id);
       return;
     }
+    if (t.id === 'romL' || t.id === 'romR') {
+      updateRomPctDisplay();
+      return;
+    }
   });
 
   document.addEventListener('change', function (ev) {
@@ -4208,7 +4346,7 @@ h1,h2,h3,p{margin:0}
   /* 새 버전이 배포되면(APP_BUILD 가 다르면) 한 번만 새로 고쳐 최신 화면으로 바꾼다.
      입력 중(시트가 열려 있거나 입력창에 초점)일 때는 건너뛰고 다음 실행에 받는다. */
   (function () {
-    var mine = 'v13-4';
+    var mine = 'v13-5';
     window.addEventListener('load', function () {
       setTimeout(function () {
         if (!navigator.onLine) return;
