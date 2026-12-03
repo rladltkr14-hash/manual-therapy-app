@@ -21,23 +21,12 @@
     margin: 0;
     padding: 0;
     height: 100%;
-    overflow: hidden;
     background: #f2f5fa;
     overscroll-behavior: none;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
-  #app {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100dvh;
-    border: 0;
-    display: block;
-    background: #f2f5fa;
-  }
-  /* 첫 로딩 동안만 보이는 스플래시 */
+  /* 이동 직전 잠깐 보이는 로딩 화면 */
   #splash {
     position: fixed;
     inset: 0;
@@ -53,10 +42,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
     font-size: 13px;
     z-index: 10;
-    transition: opacity .25s ease;
-    pointer-events: none;
   }
-  #splash.hide { opacity: 0; }
   #splash img {
     width: 72px;
     height: 72px;
@@ -67,7 +53,8 @@
     margin-top: 6px;
     color: #1d4ed8;
     text-decoration: underline;
-    pointer-events: auto;
+    font-size: 14px;
+    padding: 8px 12px;
   }
 </style>
 </head>
@@ -76,34 +63,28 @@
 <div id="splash">
   <img src="apple-touch-icon.png" alt="">
   <div id="msg">도수치료 차트 불러오는 중…</div>
-  <a class="fallback" href="https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec">화면이 안 보이면 여기를 탭</a>
+  <a class="fallback" id="fallback" href="https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec">여기를 눌러 바로 열기</a>
 </div>
 
-<iframe
-  id="app"
-  src="https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec"
-  title="도수치료 차트"
-  allow="clipboard-write; fullscreen"
-  referrerpolicy="no-referrer-when-downgrade"></iframe>
+<noscript>
+  <p style="text-align:center;margin-top:40vh;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;">
+    <a href="https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec">도수치료 차트 열기</a>
+  </p>
+</noscript>
 
 <script>
   (function () {
-    var frame = document.getElementById('app');
-    var splash = document.getElementById('splash');
-    function hide() {
-      splash.classList.add('hide');
-      setTimeout(function () { splash.style.display = 'none'; }, 300);
+    var APP_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
+    function go() {
+      window.location.replace(APP_URL);
     }
-    var loaded = false;
-    frame.addEventListener('load', function () {
-      loaded = true;
-      setTimeout(hide, 400);
-    });
-    // 12초가 지나도 로드가 안 되면 스플래시를 지우지 않고 안내 문구만 바꾼다
+    // 아이콘이 한 번 그려진 뒤 바로 이동 (iframe 방식 대신 최상위 페이지 이동)
+    setTimeout(go, 300);
+    // 3초가 지나도 그대로면 안내 문구만 바꾼다
     setTimeout(function () {
-      if (loaded) return;
-      document.getElementById('msg').textContent = '앱이 바로 뜨지 않으면 아래를 탭하세요.';
-    }, 12000);
+      var msg = document.getElementById('msg');
+      if (msg) msg.textContent = '자동으로 열리지 않으면 아래 링크를 눌러 주세요.';
+    }, 3000);
   })();
 </script>
 
