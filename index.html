@@ -3429,10 +3429,12 @@ h1,h2,h3,p{margin:0}
      ══════════════════════════════════════════ */
   function refresh() {
     var gen = state.gen || 0;
+    /* 화면에 이미 그려 둔 자료가 있을 때만 '옛 스냅샷'을 막는다.
+       아무것도 없던 첫 화면이면 서버 자료를 그대로 받는 편이 낫다(그 사이 만든 레코드는 저장이 끝날 때 다시 붙는다). */
+    var hadData = (state.data.patients.length + state.data.schedules.length) > 0;
     return API.getDashboardData().then(function (res) {
       if (!res || res.ok === false) throw new Error((res && res.error) || '데이터를 불러오지 못했습니다.');
-      /* 받는 사이에 내가 먼저 화면을 바꿨다면 이 스냅샷은 옛 것 — 방금 한 조작을 되돌리지 않는다 */
-      if ((state.gen || 0) !== gen) return res;
+      if (hadData && (state.gen || 0) !== gen) return res;
       applyData(res);
       return res;
     });
