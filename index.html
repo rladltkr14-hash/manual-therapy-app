@@ -650,6 +650,11 @@ h1,h2,h3,p{margin:0}
 .lock-key:active{background:var(--blue-soft);transform:scale(.96)}
 .lock-key.blank{background:transparent;border:0;box-shadow:none;pointer-events:none}
 .lock-foot{margin-top:18px;font-size:11.5px;color:var(--faint);line-height:1.55}
+/* 잠금 해제 직후 백그라운드 동기화 표시 — 화면은 이미 열렸고, 최신 데이터만 뒤에서 받는다 */
+#syncBar{position:fixed;left:0;top:0;height:2.5px;width:100%;z-index:80;pointer-events:none;opacity:0;transition:opacity .18s;
+  background:linear-gradient(90deg,rgba(47,111,237,0) 0%,#2f6fed 45%,#8fb4ff 62%,rgba(47,111,237,0) 100%);background-size:220% 100%}
+#syncBar.on{opacity:1;animation:syncSlide 1.05s linear infinite}
+@keyframes syncSlide{0%{background-position:130% 0}100%{background-position:-130% 0}}
 .field input[type=password]{width:100%;border:1px solid var(--line);background:#fbfcfe;border-radius:11px;padding:11px 12px;font-size:18px;letter-spacing:.35em}
 .field input[type=password]:focus{outline:none;border-color:var(--blue-line);background:#fff;box-shadow:0 0 0 3px rgba(47,111,237,.12)}
 /* 예약 시간 지정 · 시간 미지정 예약 */
@@ -661,6 +666,8 @@ h1,h2,h3,p{margin:0}
 </style>
 </head>
 <body>
+
+<div id="syncBar" aria-hidden="true"></div>
 
 <!-- PIN 잠금 화면 (환자 데이터는 PIN 통과 후에만 불러옵니다) -->
 <div id="lock" class="lock hidden">
@@ -812,6 +819,7 @@ h1,h2,h3,p{margin:0}
   /* GitHub Pages 정적 서빙 → 백엔드는 Apps Script JSON API. (?local=1 이면 브라우저 저장소 테스트 모드) */
   var GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
   var IS_GAS = !/[?&]local=1(&|$)/.test(window.location.search);
+  var APP_BUILD = 'v13-3';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
   var DEMO = /[?&]demo=1(&|$)/.test(window.location.search);
 
   var SLOT_START_MIN = 8 * 60 + 30;   // 08:30
@@ -1603,21 +1611,17 @@ h1,h2,h3,p{margin:0}
       }());
     },
     verifyPin: function (pin) {
-      var stored = '0807';
-      try { stored = window.localStorage.getItem('mt_local_pin') || '0807'; } catch (e) {}
       var p = String(pin == null ? '' : pin).replace(/\D/g, '');
       if (p.length !== 4) return Promise.resolve({ ok: false, error: 'BAD_FORMAT' });
-      if (p !== stored) return Promise.resolve({ ok: false, error: 'WRONG', remaining: 9 });
+      if (hashPin(p) !== (localPinHash() || DEFAULT_PIN_HASH)) return Promise.resolve({ ok: false, error: 'WRONG', remaining: 9 });
       return Promise.resolve({ ok: true, token: 'local', ttlHours: 12 });
     },
     changePin: function (cur, next) {
-      var stored = '0807';
-      try { stored = window.localStorage.getItem('mt_local_pin') || '0807'; } catch (e) {}
       var c = String(cur == null ? '' : cur).replace(/\D/g, '');
       var n = String(next == null ? '' : next).replace(/\D/g, '');
-      if (c !== stored) return Promise.resolve({ ok: false, error: 'WRONG_CURRENT' });
+      if (hashPin(c) !== (localPinHash() || DEFAULT_PIN_HASH)) return Promise.resolve({ ok: false, error: 'WRONG_CURRENT' });
       if (!/^\d{4}$/.test(n)) return Promise.resolve({ ok: false, error: 'BAD_FORMAT' });
-      try { window.localStorage.setItem('mt_local_pin', n); } catch (e) {}
+      rememberPinHash(n);
       return Promise.resolve({ ok: true, token: 'local' });
     }
   };
@@ -1698,6 +1702,18 @@ h1,h2,h3,p{margin:0}
   }
   function cacheClear() {
     try { window.localStorage.removeItem(CACHE_KEY); } catch (e) {}
+  }
+  /* 화면 위 얇은 진행 줄 — 잠금은 이미 풀렸고 데이터만 받는 중임을 알린다 */
+  var syncDepth = 0;
+  function syncStart() {
+    syncDepth++;
+    var el = $('#syncBar');
+    if (el) el.classList.add('on');
+  }
+  function syncEnd() {
+    syncDepth = Math.max(0, syncDepth - 1);
+    var el = $('#syncBar');
+    if (el && !syncDepth) el.classList.remove('on');
   }
   /** 캐시가 있으면 0ms로 먼저 그린다. 서버 응답은 뒤에서 조용히 맞춘다. */
   function paintCache() {
@@ -2336,6 +2352,107 @@ h1,h2,h3,p{margin:0}
   var pinBuf = '';
   var pinBusy = false;
 
+  /* ── 동기 SHA-256 ──
+     Web Crypto(subtle.digest)는 비동기라 '누르자마자 0ms'에 못 쓴다. 기기 안에서 동기로 도는 SHA-256. */
+  var SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  function sha256Hex(msg) {
+    msg = String(msg == null ? '' : msg);
+    var bytes = [], i, c;
+    for (i = 0; i < msg.length; i++) {
+      c = msg.charCodeAt(i);
+      if (c < 0x80) bytes.push(c);
+      else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0xd800 || c >= 0xe000) bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else {
+        i++;
+        c = 0x10000 + (((c & 0x3ff) << 10) | (msg.charCodeAt(i) & 0x3ff));
+        bytes.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      }
+    }
+    var bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    bytes.push(0, 0, 0, 0);
+    bytes.push((bitLen >>> 24) & 255, (bitLen >>> 16) & 255, (bitLen >>> 8) & 255, bitLen & 255);
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var W = new Array(64);
+    function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+    for (var off = 0; off < bytes.length; off += 64) {
+      var j;
+      for (j = 0; j < 16; j++) {
+        W[j] = (bytes[off + j * 4] << 24) | (bytes[off + j * 4 + 1] << 16) | (bytes[off + j * 4 + 2] << 8) | bytes[off + j * 4 + 3];
+      }
+      for (j = 16; j < 64; j++) {
+        var w0 = rotr(W[j - 15], 7) ^ rotr(W[j - 15], 18) ^ (W[j - 15] >>> 3);
+        var w1 = rotr(W[j - 2], 17) ^ rotr(W[j - 2], 19) ^ (W[j - 2] >>> 10);
+        W[j] = (W[j - 16] + w0 + W[j - 7] + w1) | 0;
+      }
+      var a = H[0], b = H[1], cc = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (j = 0; j < 64; j++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var chh = (e & f) ^ (~e & g);
+        var t1 = (h + S1 + chh + SHA256_K[j] + W[j]) | 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & cc) ^ (b & cc);
+        var t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + cc) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = '';
+    for (i = 0; i < 8; i++) out += ('00000000' + (H[i] >>> 0).toString(16)).slice(-8);
+    return out;
+  }
+
+  /* ── PIN 즉시 검증 ──
+     평문 PIN은 HTML에 두지 않는다. 입력한 4자리의 해시를 기기 안 해시와 비교해 서버 왕복 없이 0ms에 연다. */
+  var PIN_HASH_KEY = 'mt_pin_hash';
+  var UI_LOCK_KEY = 'mt_ui_locked';     // '🔒 지금 잠그기' — 토큰은 살아 있고 화면만 잠근 상태
+  var PIN_SALT = 'mt:';
+  var UNKNOWN_PIN_MARK = '?';
+  var DEFAULT_PIN_HASH = 'aab203d03a7afb76d1cfd98a04c180add1cdc04bf2b8ba27fa250cfea4526aca';  // 기본 PIN의 해시
+  function hashPin(pin) {
+    return sha256Hex(PIN_SALT + String(pin == null ? '' : pin).replace(/\D/g, ''));
+  }
+  function localPinHash() {
+    try {
+      var h = window.localStorage.getItem(PIN_HASH_KEY);
+      if (h && h.length === 64) return h;
+      if (h === UNKNOWN_PIN_MARK) return '';      // 서버가 PIN 변경을 알려 줬다 → 새 PIN을 받을 때까지 기기 해시 없음
+    } catch (e) {}
+    return DEFAULT_PIN_HASH;
+  }
+  function rememberPinHash(pin) {
+    try {
+      var h = hashPin(pin);
+      if (h === DEFAULT_PIN_HASH) window.localStorage.removeItem(PIN_HASH_KEY);
+      else window.localStorage.setItem(PIN_HASH_KEY, h);
+    } catch (e) {}
+  }
+  function forgetPinHash() {
+    /* 지우면 다시 기본 PIN 해시로 돌아가므로 '모름' 표시를 남긴다 — 서버가 확인해 줄 때까지 즉시 열기는 쓰지 않는다 */
+    try { window.localStorage.setItem(PIN_HASH_KEY, UNKNOWN_PIN_MARK); } catch (e) {}
+  }
+  function isUiLocked() {
+    try { return window.localStorage.getItem(UI_LOCK_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setUiLocked(on) {
+    try {
+      if (on) window.localStorage.setItem(UI_LOCK_KEY, '1');
+      else window.localStorage.removeItem(UI_LOCK_KEY);
+    } catch (e) {}
+  }
+
   function readToken() {
     try {
       var t = window.localStorage.getItem(TOK_KEY);
@@ -2393,20 +2510,17 @@ h1,h2,h3,p{margin:0}
   function submitPin() {
     var pin = pinBuf;
     pinBusy = true;
+    // ① 이 기기에 저장된 해시와 같으면 서버 응답을 기다리지 않고 바로 연다 (0ms)
+    if (hashPin(pin) === localPinHash()) { openApp(pin); return; }
+    // ② 다르면 서버에 물어본다 — 다른 기기에서 PIN을 바꿨을 수 있다
     pinMsg('확인 중…', false);
     API.verifyPin(pin).then(function (res) {
       if (res && res.ok && res.token) {
+        rememberPinHash(pin);        // 서버가 인정한 PIN → 이 기기의 해시도 맞춘다
         state.token = res.token;
         writeToken(res.token);
-        pinBusy = false; pinBuf = ''; paintPin();
-        hideLock();
-        // PIN을 통과한 직후에만 캐시를 그린다 (잠금 화면에서는 절대 보여주지 않는다)
-        paintCache();
-        return refresh().then(function () { render(); cacheWrite(); toast('잠금 해제'); })
-          .catch(function (e) {
-            if (isPinErr(e)) { clearToken(); cacheClear(); showLock(); return; }
-            render(); toast(errMsg(e));
-          });
+        openApp('');                 // 토큰을 받았으니 바로 연다
+        return;
       }
       pinBusy = false; pinBuf = ''; paintPin();
       var msg = 'PIN이 맞지 않습니다';
@@ -2422,11 +2536,65 @@ h1,h2,h3,p{margin:0}
       pinMsg('연결을 확인하고 다시 눌러 주세요', true);
     });
   }
+
+  /** PIN 통과 직후 — 화면부터 0ms에 열고, 시트 최신 데이터는 뒤에서 조용히 맞춘다. */
+  function openApp(pin) {
+    pinBusy = false; pinBuf = ''; paintPin();
+    hideLock();
+    setUiLocked(false);
+    // PIN을 통과한 직후에만 캐시를 그린다 (잠금 화면에서는 절대 보여주지 않는다)
+    var painted = paintCache();
+    render();
+    toast('잠금 해제');
+    syncAfterUnlock(pin, painted);
+  }
+
+  /** 잠금 해제 뒤 백그라운드 동기화. 토큰이 없으면 조용히 verifyPin으로 받아 온다. */
+  function syncAfterUnlock(pin, painted) {
+    syncStart();
+    var ready = state.token ? Promise.resolve({ ok: true, token: state.token }) : API.verifyPin(pin);
+    return ready.then(function (res) {
+      if (!res || res.ok === false) {
+        var err = (res && res.error) || '';
+        if (err === 'WRONG') {
+          // 다른 기기에서 PIN을 바꿨다 → 이 기기 해시를 버리고 다시 잠근다
+          forgetPinHash();
+          lockNow(true);
+          toast('PIN이 바뀌었어요 · 새 PIN으로 열어 주세요');
+          return;
+        }
+        if (err === 'LOCKED') {
+          lockNow(true);
+          toast('시도가 많아 잠시 잠겼어요 · 5분 뒤 다시');
+          return;
+        }
+        toast('PIN 확인에 실패했어요');
+        return;
+      }
+      if (res.token && res.token !== state.token) { state.token = res.token; writeToken(res.token); }
+      return refresh().then(function () { render(); cacheWrite(); })
+        .catch(function (e) {
+          if (isPinErr(e)) { clearToken(); cacheClear(); setUiLocked(false); showLock('다시 PIN을 넣어 주세요'); return; }
+          render();
+          toast(painted ? '서버에 연결하지 못했어요 · 저장된 기록으로 열었어요' : errMsg(e));
+        });
+    }).catch(function (e) {
+      toast(painted ? '서버에 연결하지 못했어요 · 저장된 기록으로 열었어요' : errMsg(e));
+    }).then(function () { syncEnd(); });
+  }
+
+  /** '🔒 지금 잠그기' 는 토큰·캐시를 남긴 채 화면만 잠근다 → 다음 PIN은 서버 왕복 없이 0ms. */
   function lockNow(hard) {
-    clearToken();
-    if (hard) cacheClear();          // 세션이 끊긴 경우(다른 PIN·만료)에는 캐시도 버린다
-    state.data = { patients: [], schedules: [], sessions: [] };
     closeSheet();
+    if (!hard) {
+      setUiLocked(true);
+      showLock();
+      return;
+    }
+    clearToken();
+    cacheClear();                    // 세션이 끊긴 경우(다른 PIN·만료)에는 캐시도 버린다
+    setUiLocked(false);
+    state.data = { patients: [], schedules: [], sessions: [] };
     render();
     showLock();
   }
@@ -2457,6 +2625,7 @@ h1,h2,h3,p{margin:0}
         return;
       }
       if (res.token) { state.token = res.token; writeToken(res.token); }
+      rememberPinHash(nxt);       // 이 기기 즉시 검증 해시도 새 PIN으로 바꾼다
       cacheClear();               // PIN이 바뀌면 이전 PIN 시점 캐시는 쓰지 않는다
       closeSheet();
       toast('PIN을 바꿨어요');
@@ -3846,8 +4015,10 @@ h1,h2,h3,p{margin:0}
     render();
     state.token = readToken();
     if (!state.token) { showLock(); return; }
+    if (isUiLocked()) { showLock(); return; }   // '🔒 지금 잠그기'로 화면만 잠근 상태
     // PIN 토큰이 있으면 캐시를 먼저 그려 두고, 최신 데이터는 뒤에서 받아 조용히 맞춘다.
-    paintCache();
+    if (paintCache()) { hideLock(); render(); }
+    syncStart();
     refresh().then(function () {
       hideLock();
       render();
@@ -3863,7 +4034,7 @@ h1,h2,h3,p{margin:0}
         render();
         toast(errMsg(e2));
       });
-    });
+    }).then(function () { syncEnd(); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -3872,6 +4043,7 @@ h1,h2,h3,p{margin:0}
   // 테스트/디버깅용
   window.__mt = {
     state: state, refresh: refresh, render: render, demo: DEMO, gas: IS_GAS,
+    hashPin: hashPin, localPinHash: localPinHash, submitPin: submitPin, lockNow: lockNow, openApp: openApp,
     birthFromInput: birthFromInput, calcAge: calcAge, ageText: ageText,
     getSoap: function () { return soap; }, parseMarks: parseMarks, birthHint: birthHint
   };
@@ -3884,6 +4056,29 @@ h1,h2,h3,p{margin:0}
       navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
     });
   }
+</script>
+<script>
+  /* 새 버전이 배포되면(APP_BUILD 가 다르면) 한 번만 새로 고쳐 최신 화면으로 바꾼다.
+     입력 중(시트가 열려 있거나 입력창에 초점)일 때는 건너뛰고 다음 실행에 받는다. */
+  (function () {
+    var mine = 'v13-3';
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (!navigator.onLine) return;
+        fetch('index.html?build=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+          return r.ok ? r.text() : '';
+        }).then(function (t) {
+          var m = /APP_BUILD = '([^']+)'/.exec(t || '');
+          if (!m || m[1] === mine) return;
+          var sheet = document.getElementById('sheet');
+          if (sheet && sheet.classList.contains('show')) return;
+          var ae = document.activeElement;
+          if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+          location.reload();
+        }).catch(function () {});
+      }, 1500);
+    });
+  })();
 </script>
 </body>
 </html>
