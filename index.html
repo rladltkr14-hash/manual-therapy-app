@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>window.location.replace('https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>도수치료 차트</title>
 
@@ -22,71 +23,34 @@
     padding: 0;
     height: 100%;
     background: #f2f5fa;
-    overscroll-behavior: none;
-    -webkit-text-size-adjust: 100%;
-    -webkit-tap-highlight-color: transparent;
-  }
-  /* 이동 직전 잠깐 보이는 로딩 화면 */
-  #splash {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    background: #f2f5fa;
     color: #6b7a91;
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    font-size: 13px;
-    z-index: 10;
-  }
-  #splash img {
-    width: 72px;
-    height: 72px;
-    border-radius: 18px;
-    box-shadow: 0 6px 18px -8px rgba(18, 32, 58, .45);
+    font-size: 14px;
+    -webkit-text-size-adjust: 100%;
   }
   .fallback {
-    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 24px;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  .fallback a {
     color: #1d4ed8;
     text-decoration: underline;
-    font-size: 14px;
-    padding: 8px 12px;
+    padding: 10px 14px;
   }
 </style>
 </head>
 <body>
 
-<div id="splash">
-  <img src="apple-touch-icon.png" alt="">
-  <div id="msg">도수치료 차트 불러오는 중…</div>
-  <a class="fallback" id="fallback" href="https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec">여기를 눌러 바로 열기</a>
-</div>
-
 <noscript>
-  <p style="text-align:center;margin-top:40vh;font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;">
-    <a href="https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec">도수치료 차트 열기</a>
-  </p>
+  <p class="fallback"><a href="https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec">도수치료 차트 열기</a></p>
 </noscript>
 
-<script>
-  (function () {
-    var APP_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
-    function go() {
-      window.location.replace(APP_URL);
-    }
-    // 아이콘이 한 번 그려진 뒤 바로 이동 (iframe 방식 대신 최상위 페이지 이동)
-    setTimeout(go, 300);
-    // 3초가 지나도 그대로면 안내 문구만 바꾼다
-    setTimeout(function () {
-      var msg = document.getElementById('msg');
-      if (msg) msg.textContent = '자동으로 열리지 않으면 아래 링크를 눌러 주세요.';
-    }, 3000);
-  })();
-</script>
+<p class="fallback"><a href="https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec">여기를 눌러 바로 열기</a></p>
 
 </body>
 </html>
