@@ -556,6 +556,10 @@ h1,h2,h3,p{margin:0}
 .scale-body .mini-toggle button.on{background:#fff;color:var(--blue-dark);border:0;box-shadow:0 1px 3px rgba(18,32,58,.14)}
 .scale-foot{padding:10px 16px 14px;border-top:1px solid var(--line)}
 .scale-foot .btn{width:100%;min-height:46px}
+/* 4탭 스위치 — 좁은 아이폰 폭에서도 글자가 줄바꿈되지 않게 */
+.scale-body .mini-toggle.t4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.scale-body .mini-toggle.t4 button{font-size:11.5px;padding:9px 1px;letter-spacing:-.4px;white-space:nowrap;overflow:hidden}
+@media (max-width:374px){.scale-body .mini-toggle.t4 button{font-size:10.5px;letter-spacing:-.6px}}
 .sc-row{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-left:5px solid #cbd5e1;border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fff}
 .sc-row .lv{flex:none;min-width:40px;text-align:center;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px;padding-top:1px}
 .sc-row .nm{font-size:13.5px;font-weight:800;letter-spacing:-.2px;display:block}
@@ -593,15 +597,36 @@ h1,h2,h3,p{margin:0}
 .sc-note{font-size:11.5px;color:var(--ink-2);background:#f4f7fc;border:1px solid var(--line);border-radius:11px;padding:9px 11px;line-height:1.5;margin-top:4px;font-weight:600}
 .sc-note b{color:var(--blue-dark)}
 .sc-hint{font-size:11.5px;color:var(--faint);margin:2px 2px 8px;font-weight:600}
-.rom-group{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fff}
+.rom-group{display:flex;flex-wrap:wrap;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;background:#fff}
+.rg-meta{flex:1 1 100%;display:flex;flex-direction:column;gap:3px;margin-top:1px;padding-top:6px;border-top:1px dashed #e5ecf6}
+.rg-func{font-size:11px;font-weight:700;color:#0a7a55;line-height:1.42;letter-spacing:-.1px}
+.rg-func s{text-decoration:none;display:inline-block;font-size:10px;font-weight:800;color:#0a7a55;background:#e7f7ef;border-radius:5px;padding:1px 5px;margin-right:4px;vertical-align:1px}
+.rg-gon{font-size:11px;font-weight:600;color:var(--ink-2);line-height:1.42;letter-spacing:-.1px}
+.rg-gon s{text-decoration:none;display:inline-block;font-size:10px;font-weight:800;color:var(--blue-dark);background:#eef5ff;border-radius:5px;padding:1px 5px;margin-right:4px;vertical-align:1px}
+/* 특수검사 기준표 */
+.st-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+.st-chip{font-size:11.5px;font-weight:800;line-height:1.3;border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:999px;padding:5px 10px;letter-spacing:-.2px;touch-action:manipulation}
+.st-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.st-reg{display:flex;align-items:center;gap:6px;margin:12px 2px 6px;font-size:12.5px;font-weight:800;color:var(--blue-dark);letter-spacing:-.2px}
+.st-reg em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--muted);background:#eef2f8;border-radius:999px;padding:1px 7px}
+.st-card{border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:6px;background:#fff}
+.st-name{font-size:13px;font-weight:800;letter-spacing:-.2px;color:var(--ink);margin-bottom:2px}
+.st-line{display:flex;gap:5px;align-items:flex-start;font-size:11.5px;line-height:1.45;color:var(--ink-2);font-weight:600;letter-spacing:-.1px;margin-top:3px}
+.st-line i{flex:none;font-style:normal;font-size:9.5px;font-weight:800;color:#fff;background:#a9b6c8;border-radius:5px;padding:1px 5px;line-height:14px;margin-top:1px;letter-spacing:-.2px}
+.st-line.pos i{background:#d64545}
+.st-line.dx i{background:#2f6fed}
+.st-line.dx span{color:var(--blue-dark);font-weight:800}
 .rom-j{flex:none;width:56px;font-size:12.5px;font-weight:800;color:var(--blue-dark);padding-top:3px;letter-spacing:-.2px}
 .rom-rows{display:flex;flex-wrap:wrap;gap:5px 6px}
 .rom-item{font-size:12px;color:var(--ink-2);font-weight:600;background:#f6f9fd;border:1px solid #e8eef7;border-radius:8px;padding:3px 7px;letter-spacing:-.2px}
 .rom-item b{color:var(--muted);font-weight:700;margin-right:3px}
 .rom-item em{font-style:normal;font-weight:800;color:var(--blue-dark);font-variant-numeric:tabular-nums}
-.rom-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.rom-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;flex-wrap:wrap}
+.rom-toggle-row .crit-btn{margin-left:0}
 .rom-box{margin-top:8px;border:1px solid #d9e5f8;border-radius:12px;padding:10px 11px;background:#f7faff}
 .rom-box-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;font-size:11.5px;font-weight:800;color:var(--blue-dark)}
+.rom-gon{font-size:11px;font-weight:600;color:var(--ink-2);line-height:1.42;background:#fff;border:1px dashed #cfdff7;border-radius:8px;padding:5px 8px;margin:-2px 0 8px;letter-spacing:-.1px}
+.rom-gon b{font-weight:800;color:var(--blue-dark);margin-right:4px}
 .rom-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
 .rom-chip{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation;line-height:1.2}
 .rom-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -834,7 +859,7 @@ h1,h2,h3,p{margin:0}
 
 <div id="backdrop" class="backdrop"></div>
 <div id="sheet" class="sheet" role="dialog" aria-modal="true"><div class="sheet-inner" id="sheetInner"></div></div>
-<div id="scalePop" class="scale-pop" role="dialog" aria-modal="true" aria-label="NRS·MMT 평가 기준표"><div class="scale-card" id="scaleCard"></div></div>
+<div id="scalePop" class="scale-pop" role="dialog" aria-modal="true" aria-label="평가 기준표 (NRS·MMT·ROM·특수검사)"><div class="scale-card" id="scaleCard"></div></div>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -847,7 +872,7 @@ h1,h2,h3,p{margin:0}
   /* GitHub Pages 정적 서빙 → 백엔드는 Apps Script JSON API. (?local=1 이면 브라우저 저장소 테스트 모드) */
   var GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
   var IS_GAS = !/[?&]local=1(&|$)/.test(window.location.search);
-  var APP_BUILD = 'v13-5';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
+  var APP_BUILD = 'v13-6';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
   var DEMO = /[?&]demo=1(&|$)/.test(window.location.search);
 
   var SLOT_START_MIN = 8 * 60 + 30;   // 08:30
@@ -1947,7 +1972,7 @@ h1,h2,h3,p{margin:0}
     var meta = '';
     if (DEMO) meta += '<span class="demo-chip">DEMO</span>';
     meta += '<span class="today-chip">' + todayChip() + '</span>';
-    meta += '<button class="appbar-btn" data-act="scale-open" title="NRS·MMT 기준표" aria-label="NRS·MMT 기준표">📏</button>';
+    meta += '<button class="appbar-btn" data-act="scale-open" title="평가 기준표 (NRS·MMT·ROM·특수검사)" aria-label="평가 기준표 (NRS·MMT·ROM·특수검사)">📏</button>';
     meta += '<button class="appbar-btn" data-act="lock-menu" title="잠금 · PIN" aria-label="잠금 및 PIN 설정">🔒</button>';
     if (meta !== renderAppbar._last) { $('#appbarMeta').innerHTML = meta; renderAppbar._last = meta; }
   }
@@ -2780,11 +2805,15 @@ h1,h2,h3,p{margin:0}
      NRS · MMT 평가 기준표 (버튼을 누를 때만 뜨는 팝업)
      ══════════════════════════════════════════ */
   var scaleTab = 'nrs';
+  var stRegion = 'all';
+  var SCALE_TABS = ['nrs', 'mmt', 'rom', 'sp'];
 
   function scaleSwitchHtml() {
-    return '<div class="mini-toggle"><button type="button" class="' + (scaleTab === 'nrs' ? 'on' : '') + '" data-act="scale-tab" data-tab="nrs">NRS 통증</button>' +
+    return '<div class="mini-toggle t4">' +
+      '<button type="button" class="' + (scaleTab === 'nrs' ? 'on' : '') + '" data-act="scale-tab" data-tab="nrs">NRS 통증</button>' +
       '<button type="button" class="' + (scaleTab === 'mmt' ? 'on' : '') + '" data-act="scale-tab" data-tab="mmt">MMT 근력</button>' +
-      '<button type="button" class="' + (scaleTab === 'rom' ? 'on' : '') + '" data-act="scale-tab" data-tab="rom">ROM 각도</button></div>';
+      '<button type="button" class="' + (scaleTab === 'rom' ? 'on' : '') + '" data-act="scale-tab" data-tab="rom">ROM 각도</button>' +
+      '<button type="button" class="' + (scaleTab === 'sp' ? 'on' : '') + '" data-act="scale-tab" data-tab="sp">특수검사</button></div>';
   }
 
   var ROM_TABLE = [
@@ -2795,8 +2824,125 @@ h1,h2,h3,p{margin:0}
     ['허리(요추)', [['굴곡', '60°'], ['신전', '25°'], ['측굴', '25°'], ['회전', '30°']]],
     ['발목', [['배굴', '20°'], ['저굴', '50°'], ['내번', '35°'], ['외번', '15°']]],
     ['팔꿈치', [['굴곡', '150°'], ['신전', '0°']]],
-    ['손목', [['굴곡', '80°'], ['신전', '70°']]]
+    ['전완', [['회내', '80°'], ['회외', '80°']]],
+    ['손목', [['굴곡', '80°'], ['신전', '70°'], ['요측편위', '20°'], ['척측편위', '30°']]]
   ];
+
+  /* 관절별 한 줄 설명 — 기능적 ROM(환자분께 바로 설명) + 고니오미터 대는 위치 */
+  var ROM_META = {
+    '어깨': {
+      func: '굴곡 120°↑ 머리 빗기·높은 선반, 외전 90°↑ 어깨 높이까지 들기, 외회전 30°↑ 손 등 뒤로',
+      gon: '축 견봉 돌기 · 고정팔 체간 수직 · 이동팔 상완 중간선'
+    },
+    '팔꿈치': {
+      func: '굴곡 30~130° 식사·세수·머리 감기, 완전 폄 0° 무거운 물건 받치기',
+      gon: '축 외상과 · 고정팔 상완 중간선 · 이동팔 전완(요골) 중간선'
+    },
+    '전완': {
+      func: '회내·회외 50°↑ 문손잡이 돌리기·식사·세수',
+      gon: '축 손목 관절선 · 고정팔 상완(엄지 위) · 이동팔 전완(손등·손바닥) 면'
+    },
+    '손목': {
+      func: '신전 35°↑ 물건 들기·벽 짚기, 굴곡 10°↑ 일상동작, 요측편위 15°↑ 컵·주전자 들기',
+      gon: '축 손목 관절선(척골 경상돌기) · 고정팔 전완 뒷면 · 이동팔 제3중수골 등면'
+    },
+    '고관절': {
+      func: '굴곡 100°↑ 의자 앉기·계단·신발 신기',
+      gon: '축 대전자 · 고정팔 골반(액와선) · 이동팔 대퇴 중간선'
+    },
+    '무릎': {
+      func: '굴곡 90° 의자 앉기, 110° 계단·양변기, 완전 폄 0° 서기·보행',
+      gon: '축 외측 상과 · 고정팔 대퇴 중간선 · 이동팔 비골두(하퇴 중간선)'
+    },
+    '발목': {
+      func: '배굴 10°↑ 정상 보행·계단, 저굴 20°↑ 발꿈치 들기',
+      gon: '축 외과 · 고정팔 비골 중간선 · 이동팔 제5중족골(발 외측연)'
+    },
+    '목(경추)': {
+      func: '회전 45°↑ 운전 사각지대, 굴곡 30°↑ 식사·독서, 신전 30°↑ 올려다보기',
+      gon: '축 C7 극돌기 · 고정팔 어깨선 · 이동팔 머리 정중선(코)'
+    },
+    '허리(요추)': {
+      func: '굴곡 40~50° 양말 신기·세수·바닥 물건 줍기',
+      gon: '축 L5-S1(S2) · 고정팔 수직선(골반) · 이동팔 흉추 중간선'
+    }
+  };
+  function romMeta(name) {
+    return ROM_META[name] || { func: '', gon: '' };
+  }
+
+  /* 부위별 핵심 특수검사 — [검사명, 시행 방법 핵심, 양성 소견, 의심 질환] */
+  var SPECIAL_TESTS = [
+    ['허리', [
+      ['SLR (하지직거상검사)', '앙와위에서 무릎을 편 채 다리를 들어 올림 · 30~70° 구간에서 통증 여부를 봄', '허리·엉덩이에서 다리로 방사통 재현, 발목 배굴 시 더 아픔', '요추 추간판 탈출증 (L4-S1)'],
+      ['브래가드 (Braggard)', 'SLR로 통증이 나온 각도에서 5~10° 내린 뒤 발목 배굴 + 내회전', '다리로 방사통 재현', '추간판 탈출증'],
+      ['크로스 SLR', '반대쪽(건강한) 다리를 들어 올림', '반대편 다리로 방사통', '큰·중앙 추간판 탈출증'],
+      ['슬럼프 (Slump)', '앉아서 허리 굴곡 + 목 굴곡 + 무릎 폄 + 발목 배굴', '팔·다리로 저림 재현, 목을 펴면 완화', '신경근 압박·추간판 병변'],
+      ['켐프 (Kemp)', '선 자세에서 체간 신전 + 측굴 + 회전', '같은 쪽 허리·엉덩이·다리 통증', '후관절 증후군·척추관 협착'],
+      ['신전 시 통증 (쇼핑카트 징후)', '허리를 편 채 걷게 하고 앉거나 굽혔을 때와 비교', '펴서 걸으면 통증↑, 앉거나 굽히면 완화', '요추 척추관 협착증'],
+      ['하지 신경학적 검사', '무릎 반사(L4)·발목 반사(S1)·엄지 발등 굽힘(L5)과 감각 비교', '반사 저하·근력 저하·감각 이상', '신경근병증 (L4·L5·S1)'],
+      ['와델 (Waddell)', '압통 과장·모의 검사·분산 압통·비해부학적 감각·과잉 반응 5가지를 확인', '3개 이상 양성', '비기질성(심리사회적) 통증']
+    ]],
+    ['목', [
+      ['스펄링 (Spurling)', '목을 신전 + 측굴한 뒤 머리 위에서 축방향으로 압박', '같은 쪽 팔로 방사통·저림', '경추 신경근병증'],
+      ['경추 견인 (Distraction)', '머리를 위로 부드럽게 당겨 견인', '팔 방사통이 줄어듦', '경추 신경근병증'],
+      ['호프만 (Hoffmann)', '중지 손톱을 튕기거나 눌러 손가락 반응을 봄', '엄지·검지가 굽는 반사', '경추 척수증 (척수 압박)'],
+      ['상지 신경긴장 (ULNT 1·2·3)', '어깨 외전·외회전 + 손목 신전 + 목 반대 측굴', '팔로 저림·당김 재현', '경추 신경근병증·흉곽출구'],
+      ['애들슨 (Adson)', '팔을 옆에 두고 고개를 돌려 숨을 깊게 들이마심', '요골 맥박 감소·팔 저림', '흉곽출구증후군'],
+      ['샤프-퍼서 (Sharp-Purser)', '이마를 뒤로 밀어 C1이 뒤로 밀리는지 확인 (불안정 의심 시 시행 금지)', '머리가 뒤로 밀리거나 딸깍', '환추-축추 불안정 (영상 우선)']
+    ]],
+    ['어깨', [
+      ['니어 (Neer)', '팔을 내회전한 상태로 앞으로 들어 올림', '어깨 앞·위쪽 통증', '오휼충돌증후군'],
+      ['호킨스-케네디 (Hawkins-Kennedy)', '어깨 90° 굴곡 + 팔꿈치 90° 상태에서 팔을 안쪽으로 돌림', '견봉 아래(어깨 앞) 통증', '충돌증후군'],
+      ['조브 (Jobe / Empty can)', '어깨 90° 외전·30° 전방, 엄지를 아래로 향한 채 위로 힘을 줌', '통증·힘 빠짐', '극상근(회전근개) 손상'],
+      ['팔 떨어뜨리기 (Drop arm)', '어깨를 90° 외전한 뒤 천천히 내리게 함', '팔이 갑자기 떨어짐', '극상근 광범위 파열'],
+      ['스피드 (Speed)', '어깨 90° 굴곡·외회전에서 앞으로 힘을 줌', '이두근 고랑의 앞쪽 통증', '이두근 장건염'],
+      ['예르가슨 (Yergason)', '팔꿈치 90°에서 전완을 바깥으로 돌리는 힘에 저항', '이두근 고랑 통증', '이두근 장건 병변'],
+      ['오브라인 (O\'Brien)', '어깨 90° 굴곡 + 10° 내전, 엄지를 아래로 하고 아래로 힘 → 손바닥을 위로 돌려 반복', '앞쪽 통증(손바닥 위로 시 감소)', 'SLAP 병변·견봉쇄골 관절'],
+      ['전방 불안 (Apprehension)', '어깨 90° 외전에서 팔을 바깥으로 돌림', '빠질 것 같은 불안·통증', '전방 불안정 (은행 가지 병변)']
+    ]],
+    ['무릎', [
+      ['라크만 (Lachman)', '20~30° 굴곡에서 경골을 앞으로 당김', '앞으로 과하게 이동·물렁한 종말점', '전방십자인대(ACL) 파열'],
+      ['전방서랍 (Anterior drawer)', '90° 굴곡·발을 고정한 뒤 경골을 앞으로 당김', '전방 이동 증가', '전방십자인대(ACL)'],
+      ['후방서랍 (Posterior drawer)', '90° 굴곡에서 경골을 뒤로 밈', '뒤로 처지는 이동', '후방십자인대(PCL)'],
+      ['맥머레이 (McMurray)', '무릎을 굽혔다 펴면서 경골을 안·밖으로 돌림', '관절선 딸깍·통증', '반월상연골 파열'],
+      ['테살리 (Thessaly)', '한 발로 서서 무릎 20° 굴곡 상태로 몸을 돌림', '관절선 통증', '반월상연골'],
+      ['외반·내반 부하 (Valgus/Varus)', '30° 굴곡에서 무릎을 바깥·안쪽으로 힘을 줌', '관절선 벌어짐·통증', '내·외측측부인대 (MCL/LCL)'],
+      ['슬개 불안 (Apprehension)', '다리를 편 채 슬개골을 바깥으로 밈', '불안·통증, 손으로 막으려 함', '슬개골 불안정'],
+      ['클라크 (Clarke)', '슬개골을 아래로 압박하며 대퇴사두근을 수축', '슬개골 부위 통증', '슬개대퇴 통증증후군']
+    ]],
+    ['고관절·천장', [
+      ['FABER (Patrick)', '바로 누워 발목을 반대쪽 무릎 위에 올리고 굴곡·외전·외회전', '사타구니 앞쪽 통증', '고관절 병변·천장관절'],
+      ['FADIR (전방 충돌)', '고관절 90° 굴곡 상태에서 내전 + 내회전', '사타구니 통증', '대퇴비구 충돌'],
+      ['토마스 (Thomas)', '바로 누워 한쪽 무릎을 가슴으로 당김', '반대쪽 허벅지가 침대에서 들림', '고관절 굴곡 구축(장요근)'],
+      ['오버 (Ober)', '옆으로 누워 위쪽 다리 무릎을 굽혀 외전 후 내전', '다리가 내려가지 않음', '장경인대(ITB)·둔근 긴장'],
+      ['트렌델렌버그 (Trendelenburg)', '한 발로 30초 서기', '반대쪽 골반이 처짐', '중둔근 약화'],
+      ['게인슬렌 (Gaenslen)', '옆으로 누워 위쪽 다리는 뒤로, 아래쪽 다리는 앞으로 젖힘', '천장관절 부위 통증', '천장관절 기능부전'],
+      ['SI 압박·분리', '골반을 양옆에서 압박하거나 벌림', '천장관절 부위 통증', '천장관절 병변']
+    ]],
+    ['손목·팔꿈치', [
+      ['팔렌 (Phalen)', '손목을 최대로 굽힌 채 60초 유지', '엄지·검지·중지 저림', '손목터널증후군'],
+      ['티넬 (Tinel)', '손목 앞 횡문근 부위를 가볍게 타진', '손가락으로 전기 오는 저림', '손목터널증후군'],
+      ['듀칸 (Durkan / 카팔 압박)', '손목 앞을 30초 정도 압박', '저림 재현', '손목터널증후군'],
+      ['핑켈스타인 (Finkelstein)', '엄지를 손바닥에 감싸고 손목을 새끼손가락 쪽으로 굽힘', '엄지쪽(요측) 손목 통증', '드퀘르벵 건초염'],
+      ['왓슨 (Watson / 주상골 이동)', '손목을 편·척측 편위 상태에서 손바닥쪽으로 압박', '주상골 부위 통증·딸깍', '주상골-월상골 인대 손상'],
+      ['TFCC 부하', '손목 척측 편위 + 회전으로 압박', '새끼손가락쪽 손목 통증', 'TFCC 손상'],
+      ['코젠 (Cozen)', '주먹을 쥐고 손목을 위로 드는 힘에 저항', '팔꿈치 바깥(외상과) 통증', '테니스 엘보(외상과염)'],
+      ['골퍼 엘보 검사', '손목을 아래로 굽히는 힘에 저항', '팔꿈치 안쪽(내상과) 통증', '내상과염']
+    ]],
+    ['발목·발', [
+      ['전방서랍 (Anterior drawer)', '발목 10~20° 저굴에서 뒤꿈치를 고정하고 발을 앞으로 당김', '발이 앞으로 과하게 이동', '전거비인대(ATFL) 손상·발목 염좌'],
+      ['거골 경사 (Talar tilt)', '발목에 내번 부하를 줌', '각도가 반대쪽보다 커짐', '종비인대(CFL) 손상'],
+      ['클라이거 (Kleiger)', '발목을 회외 + 외회전으로 부하', '원위 경비인대·안쪽 발목 통증', '델타인대·경비인대 손상'],
+      ['스퀴즈 (Squeeze)', '하퇴 중간을 양옆에서 압박', '원위 경비인대 부위 통증', '고위 발목 염좌'],
+      ['톰슨 (Thompson)', '엎드린 자세에서 종아리 근육을 꽉 쥠', '발목이 저굴되지 않음', '아킬레스건 파열'],
+      ['윈들라스 (Windlass)', '엄지발가락을 위로 젖힘', '발바닥 안쪽(종골 결절) 통증', '족저근막염'],
+      ['티넬 (족근터널)', '안쪽 발목 뒤를 타진', '발바닥 저림', '족근터널증후군']
+    ]]
+  ];
+  function normScaleTab(t) {
+    return SCALE_TABS.indexOf(t) >= 0 ? t : 'nrs';
+  }
   var romState = { open: false, jIdx: 0, mIdx: 0 };
 
   function romNormNum(degStr) {
@@ -2855,6 +3001,7 @@ h1,h2,h3,p{margin:0}
     wrap.innerHTML =
       '<div class="rom-box">' +
         '<div class="rom-box-hd"><span>📐 ROM 각도 빠른 입력 (L/R)</span><span style="font-weight:700;color:var(--muted)">정상 ' + esc(mv[1]) + '</span></div>' +
+        '<div class="rom-gon"><b>🎯 고니오미터</b>' + esc(romMeta(g[0]).gon) + '</div>' +
         '<div class="rom-chips">' + jHtml + '</div>' +
         '<div class="rom-chips">' + mHtml + '</div>' +
         '<div class="rom-lr">' +
@@ -2874,14 +3021,39 @@ h1,h2,h3,p{margin:0}
     if (tab === 'rom') {
       var rh = '<div class="sc-hint">정상 가동범위(ROM) 참고치 · 건강한 성인 기준</div>';
       ROM_TABLE.forEach(function (g) {
+        var meta = romMeta(g[0]);
         rh += '<div class="rom-group"><span class="rom-j">' + g[0] + '</span><div class="rom-rows">';
         g[1].forEach(function (m) {
           rh += '<span class="rom-item"><b>' + m[0] + '</b><em>' + m[1] + '</em></span>';
         });
-        rh += '</div></div>';
+        rh += '</div>';
+        rh += '<div class="rg-meta">' +
+          '<div class="rg-func"><s>기능적</s>' + esc(meta.func) + '</div>' +
+          '<div class="rg-gon"><s>고니오미터</s>' + esc(meta.gon) + '</div>' +
+          '</div></div>';
       });
-      rh += '<div class="sc-note">환자분께는 <b>“이 정도까지가 정상 범위”</b> 라고 안내하면서, 측정한 각도와 비교해 설명하면 좋습니다. 나이·성별·활동량에 따라 정상치가 조금씩 다를 수 있습니다.</div>';
+      rh += '<div class="sc-note">환자분께는 <b>“이 정도까지가 정상 범위”</b> 라고 안내하고, <b>기능적 ROM</b>은 “이 각도만 되면 ○○이 가능하다”고 생활 동작으로 설명해 드리면 이해가 빠릅니다. 나이·성별·활동량에 따라 정상치가 조금씩 다르고, 좌우 차이도 함께 보세요.</div>';
       return rh;
+    }
+    if (tab === 'sp') {
+      var sh = '<div class="sc-hint">척추·관절병원 핵심 특수검사 · 부위를 눌러 바로 보기</div>';
+      sh += '<div class="st-chips"><button type="button" class="st-chip' + (stRegion === 'all' ? ' on' : '') + '" data-act="st-filter" data-reg="all">전체</button>';
+      SPECIAL_TESTS.forEach(function (r) {
+        sh += '<button type="button" class="st-chip' + (stRegion === r[0] ? ' on' : '') + '" data-act="st-filter" data-reg="' + esc(r[0]) + '">' + esc(r[0]) + '</button>';
+      });
+      sh += '</div>';
+      SPECIAL_TESTS.forEach(function (r) {
+        if (stRegion !== 'all' && stRegion !== r[0]) return;
+        sh += '<div class="st-reg">' + esc(r[0]) + '<em>' + r[1].length + '개</em></div>';
+        r[1].forEach(function (t) {
+          sh += '<div class="st-card"><div class="st-name">' + esc(t[0]) + '</div>' +
+            '<div class="st-line"><i>방법</i><span>' + esc(t[1]) + '</span></div>' +
+            '<div class="st-line pos"><i>양성</i><span>' + esc(t[2]) + '</span></div>' +
+            '<div class="st-line dx"><i>의심</i><span>' + esc(t[3]) + '</span></div></div>';
+        });
+      });
+      sh += '<div class="sc-note">특수검사는 <b>양성 하나로 진단이 확정되지 않습니다</b>. 증상·발현 각도·신경학적 검사·영상과 함께 해석하고, 항상 <b>좌우를 비교</b>해 기록하세요. 통증이 심하거나 어지러우면 바로 중단합니다.</div>';
+      return sh;
     }
     if (tab === 'mmt') {
       var rows = [
@@ -2950,9 +3122,9 @@ h1,h2,h3,p{margin:0}
   }
 
   function openScalePop(tab) {
-    scaleTab = (tab === 'mmt' || tab === 'rom') ? tab : 'nrs';
+    scaleTab = normScaleTab(tab);
     var h = '<div class="scale-head"><div><div class="scale-title">📏 평가 기준표</div>' +
-      '<div class="scale-sub">NRS 통증 · MMT 근력 · ROM 정상 각도</div></div>' +
+      '<div class="scale-sub">NRS 통증 · MMT 근력 · ROM 정상 각도 · 특수검사</div></div>' +
       '<button class="btn-icon" style="margin-left:auto;margin-top:0" data-act="scale-close" aria-label="닫기">✕</button></div>';
     h += '<div class="scale-body">' + scaleSwitchHtml() + scaleBodyHtml(scaleTab) + '</div>';
     h += '<div class="scale-foot"><button class="btn btn-primary" data-act="scale-close">닫기</button></div>';
@@ -3401,7 +3573,8 @@ h1,h2,h3,p{margin:0}
       '<button type="button" class="crit-btn" data-act="scale-open" data-tab="mmt">📏 MMT 기준표</button></div>' +
       '<textarea id="seO" rows="3" placeholder="예: 요추 굴곡 55°, 신전 15°. L4-5 극돌기 압통. SLR 우측 65°. MMT 복횡근 3/5">' + esc(edit ? edit.o : '') + '</textarea>' +
       '<div class="rom-toggle-row"><button type="button" class="crit-btn" data-act="rom-toggle">📐 ROM 각도 입력 (L/R)</button>' +
-      '<button type="button" class="crit-btn" data-act="scale-open" data-tab="rom">📏 ROM 정상치 표</button></div>' +
+      '<button type="button" class="crit-btn" data-act="scale-open" data-tab="rom">📏 ROM 정상치 표</button>' +
+      '<button type="button" class="crit-btn" data-act="scale-open" data-tab="sp">🧪 특수검사 표</button></div>' +
       '<div id="romWrap"></div>' +
       '<div class="body-chart" id="bodyChart"></div>' +
       '</div>';
@@ -3787,10 +3960,16 @@ h1,h2,h3,p{margin:0}
       toast('O 소견에 ROM 추가됨');
     },
     'scale-tab': function (el) {
-      var t = el.getAttribute('data-tab');
-      scaleTab = (t === 'mmt' || t === 'rom') ? t : 'nrs';
+      scaleTab = normScaleTab(el.getAttribute('data-tab'));
       var body = document.querySelector('#scaleCard .scale-body');
       if (body) body.innerHTML = scaleSwitchHtml() + scaleBodyHtml(scaleTab);
+      var bd = document.querySelector('#scaleCard .scale-body');
+      if (bd) bd.scrollTop = 0;
+    },
+    'st-filter': function (el) {
+      stRegion = el.getAttribute('data-reg') || 'all';
+      var sb = document.querySelector('#scaleCard .scale-body');
+      if (sb) sb.innerHTML = scaleSwitchHtml() + scaleBodyHtml(scaleTab);
     },
     'booking-mode': function (el) {
       if (!state.booking) return;
@@ -4346,7 +4525,7 @@ h1,h2,h3,p{margin:0}
   /* 새 버전이 배포되면(APP_BUILD 가 다르면) 한 번만 새로 고쳐 최신 화면으로 바꾼다.
      입력 중(시트가 열려 있거나 입력창에 초점)일 때는 건너뛰고 다음 실행에 받는다. */
   (function () {
-    var mine = 'v13-5';
+    var mine = 'v13-6';
     window.addEventListener('load', function () {
       setTimeout(function () {
         if (!navigator.onLine) return;
