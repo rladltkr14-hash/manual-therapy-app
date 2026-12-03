@@ -4,7 +4,7 @@
  * · 같은 출처(GitHub Pages) 정적 파일만 캐시한다.
  * · GAS API(script.google.com) 요청은 건드리지 않는다 — 항상 네트워크로 최신 데이터.
  */
-var CACHE = 'mt-shell-v13-1';
+var CACHE = 'mt-shell-v13-2';
 var ASSETS = [
   './',
   './index.html',
@@ -41,6 +41,8 @@ self.addEventListener('fetch', function (e) {
 
   // 페이지 열기: 캐시 먼저 → 뒤에서 조용히 새 판으로 갱신 (stale-while-revalidate)
   if (req.mode === 'navigate') {
+    var isAppShell = /\/(index\.html)?$/.test(url.pathname);   // 앱 진입점만 캐시로 응답
+    if (!isAppShell) return;
     e.respondWith(
       caches.match('./index.html').then(function (hit) {
         var net = fetch(req).then(function (res) {

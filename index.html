@@ -1406,8 +1406,14 @@ h1,h2,h3,p{margin:0}
     return postApi(body);
   }
   function postApi(body) {
+    return postApiOnce(body).catch(function (e) {
+      if (e && e.apiReply) throw e;
+      return new Promise(function (res) { setTimeout(res, 700); }).then(function () { return postApiOnce(body); });
+    });
+  }
+  function postApiOnce(body) {
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
     return fetch(GAS_EXEC_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -3848,9 +3854,15 @@ h1,h2,h3,p{margin:0}
       cacheWrite();
     }).catch(function (e) {
       if (isPinErr(e)) { clearToken(); cacheClear(); showLock(); return; }
-      hideLock();
-      render();
-      toast(errMsg(e));
+      // 앱스크립트 콜드스타트 등으로 첫 응답이 잠시 실패할 수 있어 한 번 더 시도한 뒤 안내한다.
+      return new Promise(function (res) { setTimeout(res, 900); }).then(function () { return refresh(); }).then(function () {
+        hideLock(); render(); cacheWrite();
+      }).catch(function (e2) {
+        if (isPinErr(e2)) { clearToken(); cacheClear(); showLock(); return; }
+        hideLock();
+        render();
+        toast(errMsg(e2));
+      });
     });
   }
 
