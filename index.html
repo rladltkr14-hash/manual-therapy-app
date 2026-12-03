@@ -75,7 +75,7 @@
 
 <div id="splash">
   <img src="apple-touch-icon.png" alt="">
-  <div>도수치료 차트 불러오는 중…</div>
+  <div id="msg">도수치료 차트 불러오는 중…</div>
   <a class="fallback" href="https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec">화면이 안 보이면 여기를 탭</a>
 </div>
 
@@ -94,11 +94,16 @@
       splash.classList.add('hide');
       setTimeout(function () { splash.style.display = 'none'; }, 300);
     }
+    var loaded = false;
     frame.addEventListener('load', function () {
+      loaded = true;
       setTimeout(hide, 400);
     });
-    // 로드 이벤트를 못 받는 경우를 대비한 안전장치
-    setTimeout(hide, 12000);
+    // 12초가 지나도 로드가 안 되면 스플래시를 지우지 않고 안내 문구만 바꾼다
+    setTimeout(function () {
+      if (loaded) return;
+      document.getElementById('msg').textContent = '앱이 바로 뜨지 않으면 아래를 탭하세요.';
+    }, 12000);
   })();
 </script>
 
