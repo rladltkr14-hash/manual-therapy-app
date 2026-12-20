@@ -125,6 +125,8 @@ h1,h2,h3,p{margin:0}
 .scard.status-done{border-left-color:var(--green)}
 .scard.status-cancel{border-left-color:#c3ccda;opacity:.78}
 .scard.status-cancel .scard-name{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.scard.vt-out{border-left-color:#0284c7}
+.scard.vt-ward{border-left-color:#ea580c}
 .scard-top{display:flex;align-items:center;gap:8px}
 .scard-name{font-size:15.5px;font-weight:700;letter-spacing:-.2px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scard-name .age{font-size:12.5px;font-weight:600;color:var(--muted)}
@@ -459,7 +461,12 @@ h1,h2,h3,p{margin:0}
 .wk-item.done{border-left-color:var(--green);background:var(--green-soft);color:#0a7a55}
 .wk-item.cancel{border-left-color:#c3ccda;background:#eef1f6;color:var(--muted)}
 .wk-item.cancel .nm{text-decoration:line-through}
+.wk-item.vt-out{border-left-color:#0284c7}
+.wk-item.vt-ward{border-left-color:#ea580c}
 .wk-legend{display:flex;align-items:center;gap:12px;margin:9px 2px 0;font-size:11.5px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+.wk-vtk{display:inline-block;width:4px;height:11px;border-radius:1.5px;margin-right:4px;vertical-align:-1px}
+.wk-vtk.out{background:#0284c7}
+.wk-vtk.ward{background:#ea580c}
 .wk-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0;background:var(--blue)}
 .wk-dot.done{background:var(--green)} .wk-dot.cancel{background:#c3ccda}
 
@@ -497,6 +504,30 @@ h1,h2,h3,p{margin:0}
 .txbadge{font-size:10.5px;font-weight:800;letter-spacing:-.3px;border-radius:6px;padding:1px 6px;background:#eef2f8;color:var(--ink-2);white-space:nowrap}
 .txbadge.manual{background:#e8f0ff;color:#1d4ed8}
 .txbadge.inject{background:#fdf1de;color:#a2620f}
+
+/* ── 외래(파랑) · 병동(주황) 구분 ── */
+.vb{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;line-height:1;border:1px solid transparent;flex:none}
+.vb.out{background:#e0f2fe;color:#0369a1;border-color:#bae6fd}
+.vb.ward{background:#ffedd5;color:#c2410c;border-color:#fed7aa}
+.vt-chips{display:flex;gap:6px}
+.vchip{flex:1;font-size:13px;font-weight:800;padding:9px 10px;border-radius:10px;background:#f2f5fa;color:var(--muted);border:1.5px solid var(--line);letter-spacing:-.2px}
+.vchip.out.on{background:#e0f2fe;color:#0369a1;border-color:#0284c7;box-shadow:0 0 0 2px rgba(2,132,199,.12)}
+.vchip.ward.on{background:#ffedd5;color:#c2410c;border-color:#ea580c;box-shadow:0 0 0 2px rgba(234,88,12,.14)}
+.vchip:active{transform:scale(.97);opacity:.9}
+.vt-sum{display:flex;align-items:center;gap:8px;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 10px;font-size:12.5px;flex-wrap:wrap}
+.vt-sum .k{font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:.3px;flex:none}
+.vt-sum .v{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.vt-sum .paren{color:var(--faint);font-weight:700}
+.vt-sum .vtx{font-weight:800}
+.vt-sum .vtx.out{color:#0369a1}
+.vt-sum .vtx.ward{color:#c2410c}
+.vt-sum .vtx.none{color:var(--muted)}
+.mo-txrow .k i.vt-out{background:#0284c7}
+.mo-txrow .k i.vt-ward{background:#ea580c}
+.mo-txrow .k i.vt-none{background:#94a3b8}
+.mo-txrow .v.vt-out{color:#0369a1;background:#e0f2fe}
+.mo-txrow .v.vt-ward{color:#c2410c;background:#ffedd5}
+.mo-txrow .v.vt-none{color:var(--muted);background:#eef1f6}
 
 /* ── 원터치 다음 예약 ── */
 .next-quick{display:flex;gap:5px;align-items:center;margin-top:9px;flex-wrap:wrap}
@@ -802,6 +833,7 @@ h1,h2,h3,p{margin:0}
         <span><i class="wk-dot done"></i>완료</span>
         <span><i class="wk-dot cancel"></i>취소</span>
         <span style="margin-left:auto">이름을 누르면 차트로 이동</span>
+        <span style="flex-basis:100%">왼쪽 색 띠 — <i class="wk-vtk out"></i>외래 <i class="wk-vtk ward"></i>병동</span>
       </div>
     </div>
     <div id="monthView" class="hidden">
@@ -818,6 +850,7 @@ h1,h2,h3,p{margin:0}
         <span class="hint" style="flex:1">날짜를 누르면 그 날 일간 스케줄로 이동합니다</span>
       </div>
       <div id="moTxSum"></div>
+      <div id="moVtSum"></div>
       <div id="monthGrid" class="mo-grid"></div>
       <div class="wk-legend">
         <span><i class="wk-dot"></i>예 <b>예약</b></span>
@@ -872,7 +905,7 @@ h1,h2,h3,p{margin:0}
   /* GitHub Pages 정적 서빙 → 백엔드는 Apps Script JSON API. (?local=1 이면 브라우저 저장소 테스트 모드) */
   var GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
   var IS_GAS = !/[?&]local=1(&|$)/.test(window.location.search);
-  var APP_BUILD = 'v13-6';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
+  var APP_BUILD = 'v13-7';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
   var DEMO = /[?&]demo=1(&|$)/.test(window.location.search);
 
   var SLOT_START_MIN = 8 * 60 + 30;   // 08:30
@@ -1139,6 +1172,41 @@ h1,h2,h3,p{margin:0}
   }
 
   /* ══════════════════════════════════════════
+     외래 · 병동 구분 (visitType) — 파랑(외래) / 주황(병동)
+     ══════════════════════════════════════════ */
+  var VT_TYPES = ['외래', '병동'];
+  function vtNorm(v) {
+    var s = String(v == null ? '' : v).trim();
+    return (s === '외래' || s === '병동') ? s : '';
+  }
+  function vtKey(v) { var s = vtNorm(v); return s === '외래' ? 'out' : (s === '병동' ? 'ward' : ''); }
+  function vtBadge(v) {
+    var s = vtNorm(v);
+    if (!s) return '';
+    return '<span class="vb ' + vtKey(s) + '">' + esc(s) + '</span>';
+  }
+  function vtChipHtml(ctx, cur) {
+    cur = vtNorm(cur);
+    var h = '<div class="vt-chips" role="group" aria-label="외래 · 병동 구분">';
+    VT_TYPES.forEach(function (t) {
+      var k = vtKey(t), on = cur === t;
+      h += '<button type="button" class="vchip ' + k + (on ? ' on' : '') + '" data-act="vt-toggle" data-ctx="' + ctx + '" data-val="' + t + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + t + '</button>';
+    });
+    return h + '</div>';
+  }
+  function vtSelectedOf(ctx) {
+    if (ctx === 'pf') return state.patientCtx ? vtNorm(state.patientCtx.vt) : '';
+    if (ctx === 'booking') return state.booking ? vtNorm(state.booking.vt) : '';
+    if (ctx === 'soap') return soap ? vtNorm(soap.vt) : '';
+    return '';
+  }
+  function renderVtChips(ctx) {
+    var host = document.getElementById(ctx === 'pf' ? 'pfVt' : (ctx === 'booking' ? 'bookingVt' : 'seVt'));
+    if (!host) return;
+    host.innerHTML = vtChipHtml(ctx, vtSelectedOf(ctx));
+  }
+
+  /* ══════════════════════════════════════════
      주간 · 월간 날짜 계산
      ══════════════════════════════════════════ */
   function weekStartOf(dateStr) {
@@ -1352,21 +1420,21 @@ h1,h2,h3,p{margin:0}
     var d = function (n) { var x = new Date(); x.setDate(x.getDate() + n); return ymd(x); };
     var patients = [
       { id: 'p1', chartNo: '1001', name: '김민수', birthDate: '1984-03-15', age: null, mainArea: '허리·골반', goalSessions: 10,
-        notes: '허리디스크(L4-5) 진단. 도수 압은 약하게 선호. 수술 이력 없음. 장시간 앉아 일함.', diagnosis: '허리디스크', surgery: '추간판절제술', active: true, createdAt: d(-20), updatedAt: d(-2) },
+        notes: '허리디스크(L4-5) 진단. 도수 압은 약하게 선호. 수술 이력 없음. 장시간 앉아 일함.', diagnosis: '허리디스크', surgery: '추간판절제술', visitType: '외래', active: true, createdAt: d(-20), updatedAt: d(-2) },
       { id: 'p2', chartNo: '1002', name: '이지은', birthDate: '1991-08-02', age: null, mainArea: '목·어깨', goalSessions: 8,
-        notes: '거북목 + 우측 어깨 충돌 증후군. 컴퓨터 작업 8시간. 어깨 거상 시 통증 호소.', diagnosis: '오훼충돌증후군, 회전근개 파열', surgery: '어깨 회전근개 봉합술', active: true, createdAt: d(-12), updatedAt: d(-1) },
+        notes: '거북목 + 우측 어깨 충돌 증후군. 컴퓨터 작업 8시간. 어깨 거상 시 통증 호소.', diagnosis: '오훼충돌증후군, 회전근개 파열', surgery: '어깨 회전근개 봉합술', visitType: '외래', active: true, createdAt: d(-12), updatedAt: d(-1) },
       { id: 'p3', chartNo: '1003', name: '박정호', birthDate: '1968-01-20', age: null, mainArea: '무릎', goalSessions: 12,
-        notes: '우측 무릎 퇴행성 관절염. 계단 오르내리기 어려움. 수술 권유받은 상태로 보존 치료 중.', diagnosis: '무릎 관절염', surgery: '무릎 인공관절(TKA)', active: true, createdAt: d(-20), updatedAt: t }
+        notes: '우측 무릎 퇴행성 관절염. 계단 오르내리기 어려움. 수술 권유받은 상태로 보존 치료 중.', diagnosis: '무릎 관절염', surgery: '무릎 인공관절(TKA)', visitType: '병동', active: true, createdAt: d(-20), updatedAt: t }
     ];
     var schedules = [
-      { id: 's1', date: t, time: '09:00', patientId: 'p1', status: '예약', memo: '', txType: '신장분사치료', createdAt: d(-2), updatedAt: d(-2) },
-      { id: 's2', date: t, time: '10:30', patientId: 'p2', status: '예약', memo: '', txType: '도수치료', createdAt: d(-3), updatedAt: d(-3) },
-      { id: 's3', date: t, time: '14:00', patientId: 'p3', status: '완료', memo: '', txType: '신장분사치료,도수치료', createdAt: d(-4), updatedAt: t },
-      { id: 's4', date: t, time: '16:00', patientId: 'p1', status: '취소', memo: '환자 사정으로 취소', txType: '신장분사치료(5)', createdAt: d(-1), updatedAt: d(-1) },
-      { id: 's5', date: d(1), time: '09:00', patientId: 'p1', status: '예약', memo: '', txType: '신장분사치료', createdAt: d(-1), updatedAt: d(-1) },
-      { id: 's6', date: d(1), time: '11:00', patientId: 'p3', status: '예약', memo: '', txType: '신장분사치료,도수치료', createdAt: d(-1), updatedAt: d(-1) },
-      { id: 's7', date: d(3), time: '15:30', patientId: 'p2', status: '예약', memo: '', txType: '도수치료', createdAt: d(-1), updatedAt: d(-1) },
-      { id: 's8', date: d(7), time: '10:00', patientId: 'p1', status: '예약', memo: '', txType: '신장분사치료(5)', createdAt: d(-1), updatedAt: d(-1) }
+      { id: 's1', date: t, time: '09:00', patientId: 'p1', status: '예약', memo: '', txType: '신장분사치료', visitType: '외래', createdAt: d(-2), updatedAt: d(-2) },
+      { id: 's2', date: t, time: '10:30', patientId: 'p2', status: '예약', memo: '', txType: '도수치료', visitType: '외래', createdAt: d(-3), updatedAt: d(-3) },
+      { id: 's3', date: t, time: '14:00', patientId: 'p3', status: '완료', memo: '', txType: '신장분사치료,도수치료', visitType: '병동', createdAt: d(-4), updatedAt: t },
+      { id: 's4', date: t, time: '16:00', patientId: 'p1', status: '취소', memo: '환자 사정으로 취소', txType: '신장분사치료(5)', visitType: '외래', createdAt: d(-1), updatedAt: d(-1) },
+      { id: 's5', date: d(1), time: '09:00', patientId: 'p1', status: '예약', memo: '', txType: '신장분사치료', visitType: '외래', createdAt: d(-1), updatedAt: d(-1) },
+      { id: 's6', date: d(1), time: '11:00', patientId: 'p3', status: '예약', memo: '', txType: '신장분사치료,도수치료', visitType: '병동', createdAt: d(-1), updatedAt: d(-1) },
+      { id: 's7', date: d(3), time: '15:30', patientId: 'p2', status: '예약', memo: '', txType: '도수치료', visitType: '외래', createdAt: d(-1), updatedAt: d(-1) },
+      { id: 's8', date: d(7), time: '10:00', patientId: 'p1', status: '예약', memo: '', txType: '신장분사치료(5)', visitType: '외래', createdAt: d(-1), updatedAt: d(-1) }
     ];
     var sessions = [
       { id: 'r1', patientId: 'p1', scheduleId: '', date: d(-14), time: '09:00', sessionNo: 1, nrs: 7,
@@ -1439,6 +1507,8 @@ h1,h2,h3,p{margin:0}
     sessions.forEach(function (x) { x.diagnosis = dxOf[x.id] || ''; });
     var txOf = { r1: '신장분사치료,도수치료', r2: '신장분사치료', r3: '신장분사치료,도수치료', r4: '신장분사치료(5)', r5: '도수치료', r6: '신장분사치료', r7: '신장분사치료,도수치료' };
     sessions.forEach(function (x) { x.txType = txOf[x.id] || '도수치료'; });
+    var vtOf = { r1: '외래', r2: '외래', r3: '병동', r4: '외래', r5: '외래', r6: '병동', r7: '병동' };
+    sessions.forEach(function (x) { x.visitType = vtOf[x.id] || ''; });
     return { patients: patients, schedules: schedules, sessions: sessions, seeded: true };
   }
 
@@ -1514,6 +1584,7 @@ h1,h2,h3,p{margin:0}
     x.bodyMarks = x.bodyMarks || '';
     x.txType = String(x.txType == null ? '' : x.txType);
     x.diagnosis = String(x.diagnosis == null ? '' : x.diagnosis);
+    x.visitType = vtNorm(x.visitType);
     return x;
   }
 
@@ -1565,6 +1636,7 @@ h1,h2,h3,p{margin:0}
           }
         }
         rec.birthDate = rec.birthDate ? String(rec.birthDate) : '';
+        rec.visitType = vtNorm(rec.visitType);
         rec.goalSessions = num(rec.goalSessions);
         rec.updatedAt = nowStamp();
         var k = -1;
@@ -1606,6 +1678,7 @@ h1,h2,h3,p{margin:0}
           rec = Object.assign({ id: uid(), memo: '', createdAt: nowStamp() }, sc);
         }
         rec.status = rec.status || '예약';
+        rec.visitType = vtNorm(rec.visitType);
         rec.updatedAt = nowStamp();
         var k = -1;
         for (var m = 0; m < s.schedules.length; m++) if (s.schedules[m].id === rec.id) k = m;
@@ -1640,6 +1713,7 @@ h1,h2,h3,p{margin:0}
         rec.nrs = (rec.nrs === '' || rec.nrs === null || rec.nrs === undefined) ? '' : Number(rec.nrs);
         rec.sessionNo = num(rec.sessionNo) || 1;
         rec.bodyMarks = rec.bodyMarks || '';
+        rec.visitType = vtNorm(rec.visitType);
         normSessionRec(rec);
         rec.updatedAt = nowStamp();
         var k = -1;
@@ -1731,8 +1805,8 @@ h1,h2,h3,p{margin:0}
   function applyData(d) {
     d = d || {};
     state.data = {
-      patients: (d.patients || []).map(function (p) { if (p.birthDate === undefined) p.birthDate = ''; return p; }),
-      schedules: d.schedules || [],
+      patients: (d.patients || []).map(function (p) { if (p.birthDate === undefined) p.birthDate = ''; p.visitType = vtNorm(p.visitType); return p; }),
+      schedules: (d.schedules || []).map(function (s) { s.visitType = vtNorm(s.visitType); return s; }),
       sessions: (d.sessions || []).map(normSessionRec)
     };
   }
@@ -1824,9 +1898,9 @@ h1,h2,h3,p{margin:0}
 
   /* ── 서버 확정 레코드 병합 (id는 클라이언트가 정해 그대로 유지된다) ── */
   var REC_FIELDS = {
-    patient: ['chartNo', 'name', 'birthDate', 'age', 'ageFromBirth', 'mainArea', 'goalSessions', 'notes', 'diagnosis', 'surgery', 'active'],
-    schedule: ['date', 'time', 'patientId', 'status', 'memo', 'txType', 'diagnosis'],
-    session: ['patientId', 'scheduleId', 'date', 'time', 'sessionNo', 'nrs', 's', 'o', 'a', 'p', 'i', 'e', 'bodyMarks', 'txType', 'diagnosis', 'surgery']
+    patient: ['chartNo', 'name', 'birthDate', 'age', 'ageFromBirth', 'mainArea', 'goalSessions', 'notes', 'diagnosis', 'surgery', 'visitType', 'active'],
+    schedule: ['date', 'time', 'patientId', 'status', 'memo', 'txType', 'diagnosis', 'visitType'],
+    session: ['patientId', 'scheduleId', 'date', 'time', 'sessionNo', 'nrs', 's', 'o', 'a', 'p', 'i', 'e', 'bodyMarks', 'txType', 'diagnosis', 'surgery', 'visitType']
   };
   function recList(kind) {
     return kind === 'patient' ? state.data.patients : (kind === 'schedule' ? state.data.schedules : state.data.sessions);
@@ -1899,6 +1973,7 @@ h1,h2,h3,p{margin:0}
       memo: o.memo || '',
       txType: o.txType || '',
       diagnosis: o.diagnosis || '',
+      visitType: vtNorm(o.visitType),
       createdAt: nowStamp(),
       updatedAt: nowStamp()
     };
@@ -1918,6 +1993,7 @@ h1,h2,h3,p{margin:0}
       notes: data.notes || '',
       diagnosis: data.diagnosis || '',
       surgery: data.surgery || '',
+      visitType: vtNorm((data.visitType !== undefined && data.visitType !== null) ? data.visitType : (before ? before.visitType : '')),
       active: true,
       createdAt: before ? before.createdAt : nowStamp(),
       updatedAt: nowStamp()
@@ -2120,8 +2196,9 @@ h1,h2,h3,p{margin:0}
   function wkItemHtml(s, t) {
     var p = patientById(s.patientId);
     var sk = statusKey(s.status);
-    return '<button class="wk-item ' + sk + '" data-act="open-chart" data-patient="' + esc(s.patientId) + '" title="' +
-      esc((p ? p.name : '삭제된 환자') + ' ' + (t || timeLabel(s.time)) + ' ' + (s.status || '예약') + (p && p.surgery ? ' · ' + p.surgery : '')) + '">' +
+    var vk = vtKey(s.visitType);
+    return '<button class="wk-item ' + sk + (vk ? ' vt-' + vk : '') + '" data-act="open-chart" data-patient="' + esc(s.patientId) + '" title="' +
+      esc((p ? p.name : '삭제된 환자') + ' ' + (t || timeLabel(s.time)) + ' ' + (s.status || '예약') + (s.visitType ? ' · ' + s.visitType : '') + (p && p.surgery ? ' · ' + p.surgery : '')) + '">' +
       '<span class="nm">' + esc(p ? p.name : '삭제') + (p && p.surgery ? '<span class="wk-surg">⚕</span>' : '') + '</span>' +
       (s.txType ? '<span class="tx">' + esc(txShort(s.txType)) + '</span>' : '') + '</button>';
   }
@@ -2151,22 +2228,29 @@ h1,h2,h3,p{margin:0}
       if (pt && pt.surgery) o.surg++;
     });
 
-    /* 이 달 치료 종류별 집계 */
+    /* 이 달 치료 종류별 · 외래/병동 집계 */
     var txMonth = {};
+    var vtMonth = { out: { wait: 0, done: 0 }, ward: { wait: 0, done: 0 }, none: { wait: 0, done: 0 } };
     state.data.schedules.forEach(function (s) {
       if (String(s.date).slice(0, 7) !== y + '-' + pad(m + 1)) return;
-      if (s.status === '취소') return;   // 취소한 예약은 치료 종류 집계에 포함하지 않는다
+      if (s.status === '취소') return;   // 취소한 예약은 치료 종류·외래/병동 집계에 포함하지 않는다
+      var isDone = s.status === '완료';
       txListOf(s.txType).forEach(function (t) {
         var o = txMonth[t] = txMonth[t] || { wait: 0, done: 0 };
-        if (s.status === '완료') o.done++;
+        if (isDone) o.done++;
         else o.wait++;
       });
+      var vo = vtMonth[vtKey(s.visitType) || 'none'];
+      if (isDone) vo.done++;
+      else vo.wait++;
     });
     var txKeys = Object.keys(txMonth).sort(function (a, b) {
       return (txMonth[b].wait + txMonth[b].done) - (txMonth[a].wait + txMonth[a].done);
     });
     var sumHost = $('#moTxSum');
     if (sumHost) sumHost.innerHTML = moTxSumHtml(txKeys, txMonth);
+    var vtHost = $('#moVtSum');
+    if (vtHost) vtHost.innerHTML = moVtSumHtml(vtMonth);
 
     $('#moRange').textContent = y + '년 ' + (m + 1) + '월';
     var thisMonth = state.data.schedules.filter(function (s) {
@@ -2225,6 +2309,28 @@ h1,h2,h3,p{margin:0}
     return h + '</div>';
   }
 
+  /** 월간 뷰 — 이 달 외래 / 병동 건수 집계 (취소 제외 · 미지정은 1건 이상일 때만 표시) */
+  function moVtSumHtml(vm) {
+    vm = vm || {};
+    var get = function (k) { return vm[k] || { wait: 0, done: 0 }; };
+    var out = get('out'), ward = get('ward'), none = get('none');
+    var rowHtml = function (k, label, o) {
+      var n = o.wait + o.done;
+      return '<div class="mo-txrow"' + (n ? '' : ' style="opacity:.45"') + '><span class="k"><i class="vt-' + k + '"></i>' + label + '</span>' +
+        '<span class="v vt-' + k + '">예 ' + o.wait + '</span>' +
+        '<span class="v done">완 ' + o.done + '</span>' +
+        '<span class="v sum">합 ' + n + '</span></div>';
+    };
+    var tw = out.wait + ward.wait + none.wait, td = out.done + ward.done + none.done;
+    var h = '<div class="mo-txsum mo-vtsum"><div class="hd">이 달 외래 · 병동 집계 · 예약 / 완료</div>';
+    h += rowHtml('out', '외래', out);
+    h += rowHtml('ward', '병동', ward);
+    if (none.wait + none.done) h += rowHtml('none', '미지정', none);
+    h += '<div class="mo-txrow total"><span class="k">전체</span><span class="v">예 ' + tw + '</span>' +
+      '<span class="v done">완 ' + td + '</span><span class="v sum">합 ' + (tw + td) + '</span></div>';
+    return h + '</div>';
+  }
+
   function prevPlanFor(sc, sessionsAsc) {
     var best = null;
     for (var i = 0; i < sessionsAsc.length; i++) {
@@ -2249,10 +2355,12 @@ h1,h2,h3,p{margin:0}
     var roundText = (goal ? total + '/' + goal : String(total)) + '회';
     var prev = prevPlanFor(s, asc);
     var sk = statusKey(s.status);
+    var vk = vtKey(s.visitType);
     var open = state.openMenu === s.id;
 
-    var h = '<div class="scard status-' + sk + '">';
+    var h = '<div class="scard status-' + sk + (vk ? ' vt-' + vk : '') + '">';
     h += '<div class="scard-top"><div class="scard-name">' + esc(name) + '</div>' +
+      vtBadge(s.visitType) +
       '<span class="badge b-' + sk + '">' + esc(s.status || '예약') + '</span></div>';
     h += '<div class="scard-meta"><span class="t">' + esc(loose ? '시간 미지정' : timeLabel(s.time)) + '</span><span class="dot">·</span>' +
       (age ? '<span class="agechip">' + esc(age) + '</span><span class="dot">·</span>' : '') +
@@ -2353,6 +2461,7 @@ h1,h2,h3,p{margin:0}
       h += '<button class="prow" data-act="open-patient" data-id="' + p.id + '">' +
         '<span class="avatar' + (doneToday ? ' done' : '') + '">' + esc(String(p.name || '?').slice(0, 1)) + '</span>' +
         '<span class="prow-main"><span class="prow-name">' + esc(p.name) +
+        vtBadge(p.visitType) +
         (at ? '<span class="age">' + esc(at) + '</span>' : '') + '</span>' +
         '<span class="prow-sub">#' + esc(p.chartNo) + ' · ' + esc(p.mainArea || '부위 미지정') +
         (p.goalSessions ? ' · 목표 ' + p.goalSessions + '회' : '') + '</span></span>' +
@@ -2372,6 +2481,14 @@ h1,h2,h3,p{margin:0}
     var goal = p.goalSessions || 0;
     var progress = goal ? Math.min(100, Math.round(asc.length / goal * 100)) : 0;
     var at = ageText(p);
+    var vtCount = { out: 0, ward: 0, none: 0 };
+    asc.forEach(function (s) { vtCount[vtKey(s.visitType) || 'none']++; });
+    var vtSumHtml = asc.length
+      ? '<div class="vt-sum"><span class="k">받은 횟수</span><span class="v">총 ' + asc.length + '회 ' +
+        '<span class="paren">(</span><span class="vtx out">외래 ' + vtCount.out + '</span> · <span class="vtx ward">병동 ' + vtCount.ward + '</span>' +
+        (vtCount.none ? ' · <span class="vtx none">미지정 ' + vtCount.none + '</span>' : '') +
+        '<span class="paren">)</span></span></div>'
+      : '';
 
     var h = '<div class="detail-head">' +
       '<button class="back" data-act="back-list" aria-label="목록으로">‹</button>' +
@@ -2382,7 +2499,7 @@ h1,h2,h3,p{margin:0}
     h += '<div class="profile">';
     h += '<div class="profile-top"><div class="avatar">' + esc(String(p.name || '?').slice(0, 1)) + '</div>' +
       '<div style="min-width:0;flex:1"><div class="profile-name">' + esc(p.name) +
-      (at ? '<span class="age">' + esc(at) + '</span>' : '') + '</div>' +
+      (at ? '<span class="age">' + esc(at) + '</span>' : '') + vtBadge(p.visitType) + '</div>' +
       '<div class="profile-meta"><span class="tag">#' + esc(p.chartNo) + '</span>' +
       '<span class="tag gray">' + esc(p.mainArea || '부위 미지정') + '</span>' +
       (p.birthDate ? '<span>생 ' + esc(p.birthDate) + '</span>' : '') +
@@ -2397,6 +2514,7 @@ h1,h2,h3,p{margin:0}
       '</div></div>' +
       '<div class="stat"><div class="k">진행률</div><div class="v">' + (goal ? progress + '%' : '–') + '</div></div>' +
       '</div>';
+    h += vtSumHtml;
 
     h += '<div class="notes"><span class="k">기저 특징 · 주의사항</span>' +
       (p.notes ? '<span class="ntext">' + esc(p.notes) + '</span>' : '<span class="muted">등록된 특이사항이 없습니다.</span>') + '</div>';
@@ -2441,6 +2559,7 @@ h1,h2,h3,p{margin:0}
         var marks = parseMarks(s.bodyMarks);
         h += '<div class="tcard">' +
           '<div class="tline"><span class="rbadge">' + esc(s.sessionNo) + '회차</span>' +
+          vtBadge(s.visitType) +
           '<span class="tdate">' + esc(dateLabel(s.date)) + ' (' + esc(dowLabel(s.date)) + ')' + (s.time ? ' · ' + esc(timeLabel(s.time)) : '') + '</span>' +
           (s.txType ? txBadges(s.txType) : '') +
           (s.diagnosis ? dxBadges(s.diagnosis) : '') +
@@ -3170,7 +3289,7 @@ h1,h2,h3,p{margin:0}
   /* ── 예약 모달 ── */
   function openBooking(time, date) {
     var d = date || state.date;
-    state.booking = { date: d, time: time, patientId: null, query: '', mode: 'pick', txTypes: ['신장분사치료'], surg: [], dx: [] };
+    state.booking = { date: d, time: time, patientId: null, query: '', mode: 'pick', txTypes: ['신장분사치료'], surg: [], dx: [], vt: '' };
     var h = '<div class="sheet-head"><div><div class="sheet-title">빠른 예약</div>' +
       '<div class="sheet-sub">' + esc(dateLabel(d)) + ' (' + esc(dowLabel(d)) + ') · ' + esc(time) +
       (LUNCH.indexOf(time) >= 0 ? ' · 점심 시간' : '') + '</div></div>' +
@@ -3179,12 +3298,14 @@ h1,h2,h3,p{margin:0}
     h += '<div class="mini-toggle"><button class="' + (state.booking.mode === 'pick' ? 'on' : '') + '" data-act="booking-mode" data-mode="pick">기존 환자</button>' +
       '<button class="' + (state.booking.mode === 'new' ? 'on' : '') + '" data-act="booking-mode" data-mode="new">신규 환자</button></div>';
     h += '<div class="tx-box" style="margin-bottom:12px"><div class="pick-label">치료 종류 · 복수 선택</div><div id="bookingTx"></div></div>';
+    h += '<div class="tx-box" style="margin-bottom:12px"><div class="pick-label">구분 · 외래 / 병동 (다시 누르면 해제)</div><div id="bookingVt"></div></div>';
     h += '<div id="bookingBody"></div>';
     h += '</div>';
     h += '<div class="sheet-foot"><button class="btn btn-ghost" data-act="close-sheet">취소</button>' +
       '<button class="btn btn-primary" data-act="save-booking" id="bookingSave">예약 등록</button></div>';
     openSheet(h);
     renderTxPicker('booking');
+    renderVtChips('booking');
     renderBookingBody();
   }
 
@@ -3206,7 +3327,7 @@ h1,h2,h3,p{margin:0}
       if (sel) {
         var asc = sessionsOf(sel.id).slice().sort(bySessionAsc);
         h += '<div class="sel-box"><span class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:14px">' + esc(String(sel.name).slice(0, 1)) + '</span>' +
-          '<div><div class="nm">' + esc(sel.name) + (ageText(sel) ? ' · ' + esc(ageText(sel)) : '') + '</div>' +
+          '<div><div class="nm">' + esc(sel.name) + (vtBadge(sel.visitType) ? ' ' + vtBadge(sel.visitType) : '') + (ageText(sel) ? ' · ' + esc(ageText(sel)) : '') + '</div>' +
           '<div class="mt">#' + esc(sel.chartNo) + ' · ' + esc(sel.mainArea || '부위 미지정') + ' · ' + asc.length + (sel.goalSessions ? '/' + sel.goalSessions : '') + '회</div></div></div>';
       }
     }
@@ -3218,7 +3339,7 @@ h1,h2,h3,p{margin:0}
         var cnt = sessionsOf(p.id).length;
         h += '<button class="pick' + (b.patientId === p.id ? ' on' : '') + '" data-act="pick-patient" data-id="' + p.id + '">' +
           '<span class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:14px">' + esc(String(p.name || '?').slice(0, 1)) + '</span>' +
-          '<span><span class="nm">' + esc(p.name) + '</span><span class="mt" style="display:block">' + esc(ageText(p) || '') +
+          '<span><span class="nm">' + esc(p.name) + (vtBadge(p.visitType) ? ' ' + vtBadge(p.visitType) : '') + '</span><span class="mt" style="display:block">' + esc(ageText(p) || '') +
           (ageText(p) ? ' · ' : '') + '#' + esc(p.chartNo) + ' · ' + esc(p.mainArea || '부위 미지정') + '</span></span>' +
           (p.goalSessions ? '<span class="rt">' + cnt + '/' + p.goalSessions + '회</span>' : '<span class="rt">' + cnt + '회</span>') + '</button>';
       });
@@ -3353,12 +3474,12 @@ h1,h2,h3,p{margin:0}
     var asc = sessionsOf(pid).slice().sort(bySessionAsc);
     if (asc.length) {
       var s = asc[asc.length - 1];
-      return { date: s.date, time: timeLabel(s.time) || '09:00', txType: s.txType || '' };
+      return { date: s.date, time: timeLabel(s.time) || '09:00', txType: s.txType || '', visitType: vtNorm(s.visitType) };
     }
     var sch = state.data.schedules.filter(function (x) {
       return x.patientId === pid && (x.status || '예약') !== '취소';
     }).sort(function (a, b) { return (a.date + ' ' + a.time) < (b.date + ' ' + b.time) ? 1 : -1; });
-    if (sch.length) return { date: sch[0].date, time: timeLabel(sch[0].time), txType: sch[0].txType || '' };
+    if (sch.length) return { date: sch[0].date, time: timeLabel(sch[0].time), txType: sch[0].txType || '', visitType: vtNorm(sch[0].visitType) };
     return null;
   }
 
@@ -3380,7 +3501,7 @@ h1,h2,h3,p{margin:0}
 
   function openNextSheet(ctx) {
     if (!ctx || !ctx.patientId) return;
-    state.nextCtx = { patientId: ctx.patientId, date: ctx.date, time: timeLabel(ctx.time), txType: ctx.txType || '' };
+    state.nextCtx = { patientId: ctx.patientId, date: ctx.date, time: timeLabel(ctx.time), txType: ctx.txType || '', visitType: ctx.visitType || '' };
     var p = patientById(ctx.patientId);
     var h = '<div class="sheet-head"><div><div class="sheet-title">다음 예약 잡기</div>' +
       '<div class="sheet-sub">' + esc(p ? p.name : '환자') + ' · ' + esc(dateLabel(ctx.date)) + ' (' + esc(dowLabel(ctx.date)) + ') ' + esc(timeLabel(ctx.time)) + ' 기준</div></div>' +
@@ -3391,7 +3512,7 @@ h1,h2,h3,p{margin:0}
   }
 
   function doNextBook(ctx, date, time) {
-    var rec = newScheduleRec({ date: date, time: time, patientId: ctx.patientId, txType: ctx.txType || '' });
+    var rec = newScheduleRec({ date: date, time: time, patientId: ctx.patientId, txType: ctx.txType || '', visitType: ctx.visitType || '' });
     var p = patientById(ctx.patientId);
     state.data.schedules.push(rec);
     bumpGen();
@@ -3399,7 +3520,7 @@ h1,h2,h3,p{margin:0}
     render();
     toast((p ? p.name : '환자') + ' · ' + dateLabel(date) + '(' + dowLabel(date) + ') ' + timeLabel(time) + ' 예약 등록');
     queueWrite(function () {
-      return API.saveSchedule({ id: rec.id, date: rec.date, time: rec.time, patientId: rec.patientId, status: '예약', txType: rec.txType })
+      return API.saveSchedule({ id: rec.id, date: rec.date, time: rec.time, patientId: rec.patientId, status: '예약', txType: rec.txType, visitType: rec.visitType })
         .then(function (res) {
           if (!res || !res.ok) throw new Error((res && res.error) || '예약 등록에 실패했습니다.');
           mergeServer('schedule', res.schedule, rec.id);
@@ -3407,8 +3528,10 @@ h1,h2,h3,p{margin:0}
     }).catch(failRestore('예약을 저장하지 못했어요'));
   }
 
-  function tryNext(pid, baseDate, baseTime, offset, txType) {
-    var ctx = { patientId: pid, date: baseDate, time: timeLabel(baseTime) || '09:00', txType: txType || '' };
+  function tryNext(pid, baseDate, baseTime, offset, txType, visitType) {
+    var bp = patientById(pid);
+    var ctx = { patientId: pid, date: baseDate, time: timeLabel(baseTime) || '09:00', txType: txType || '',
+      visitType: vtNorm(visitType) || vtNorm(bp && bp.visitType) };
     var dt = addDays(baseDate, offset);
     if (slotTaken(dt, ctx.time)) { openNextSheet(ctx); return; }
     doNextBook(ctx, dt, ctx.time);
@@ -3417,7 +3540,7 @@ h1,h2,h3,p{margin:0}
   /* ── 환자 등록/수정 ── */
   function openPatientForm(id) {
     var p = id ? patientById(id) : null;
-    state.patientCtx = { id: id || null, surg: surgListOf(p ? p.surgery : ''), dx: dxListOf(p ? p.diagnosis : '') };
+    state.patientCtx = { id: id || null, surg: surgListOf(p ? p.surgery : ''), dx: dxListOf(p ? p.diagnosis : ''), vt: vtNorm(p ? p.visitType : '') };
     var h = '<div class="sheet-head"><div><div class="sheet-title">' + (p ? '프로필 수정' : '신규 환자 등록') + '</div>' +
       '<div class="sheet-sub">' + (p ? '#' + esc(p.chartNo) + ' ' + esc(p.name) : '차트번호를 비우면 자동으로 부여됩니다') + '</div></div>' +
       '<button class="btn-icon" style="margin-left:auto;margin-top:0" data-act="close-sheet" aria-label="닫기">✕</button></div>';
@@ -3425,6 +3548,7 @@ h1,h2,h3,p{margin:0}
       '<div class="grid-2">' +
       '<label class="field"><span>차트번호</span><input type="text" id="pfChart" value="' + esc(p ? p.chartNo : '') + '" placeholder="자동 생성" inputmode="numeric"></label>' +
       '<label class="field"><span>이름 *</span><input type="text" id="pfName" value="' + esc(p ? p.name : '') + '" placeholder="환자 이름"></label></div>' +
+      '<div class="field"><span>구분 · 외래 / 병동 (다시 누르면 해제)</span><div id="pfVt"></div></div>' +
       '<div class="grid-2">' +
       birthFieldHtml('pf', p ? (p.birthDate || '') : '') +
       '<label class="field"><span>목표 회차</span><input type="number" id="pfGoal" value="' + esc(p && p.goalSessions != null ? p.goalSessions : '') + '" placeholder="예: 10" inputmode="numeric"></label></div>' +
@@ -3440,6 +3564,7 @@ h1,h2,h3,p{margin:0}
     openSheet(h);
     renderSurgPicker('pf');
     renderDxPicker('pf');
+    renderVtChips('pf');
   }
 
   /* ══════════════════════════════════════════
@@ -3526,6 +3651,13 @@ h1,h2,h3,p{margin:0}
       : (opts.time || (date === todayStr() ? pad(nowD.getHours()) + ':' + pad(nowD.getMinutes()) : ''));
     var nrs = edit ? edit.nrs : (lastNrs === '' || lastNrs == null ? 5 : lastNrs);
     var iVal = parseIText(edit ? (edit.i || edit.tx || '') : '');
+    /* 구분(외래/병동) 기본값: 수정이면 그 회차 값 그대로, 새 회차면 예약 → 환자 기본값 순으로 물려받는다 */
+    var initVt = '';
+    if (edit) initVt = vtNorm(edit.visitType);
+    else {
+      var srcSch = opts.scheduleId ? scheduleById(opts.scheduleId) : null;
+      initVt = vtNorm((srcSch && srcSch.visitType) || p.visitType || '');
+    }
 
     state.sessionCtx = { patientId: pid, sessionId: opts.sessionId || null, scheduleId: opts.scheduleId || null };
     soap = {
@@ -3536,6 +3668,7 @@ h1,h2,h3,p{margin:0}
       types: txListOf(edit ? edit.txType : (opts.txTypes || '신장분사치료')),
       surg: surgListOf(edit ? edit.surgery : (p.surgery || '')),
       dx: dxListOf(edit ? edit.diagnosis : (p.diagnosis || '')),
+      vt: initVt,
       prevMarks: prevMarksFor(pid, date, time, edit ? edit.id : null),
       prev: prevSessionFor(pid, date, time, edit ? edit.id : null)
     };
@@ -3550,6 +3683,7 @@ h1,h2,h3,p{margin:0}
         '<span class="ic">↻</span><span><span class="tx">직전 회차 내용 불러오기</span>' +
         '<span class="sb">' + esc(soap.prev.sessionNo) + '회차 · ' + esc(dateLabel(soap.prev.date)) + ' · S·O·A·P·I·바디차트 채웁니다</span></span></button>';
     }
+    h += '<div class="tx-box"><div class="pick-label">구분 · 외래 / 병동 (다시 누르면 해제)</div><div id="seVt"></div></div>';
     h += '<div class="tx-box"><div class="pick-label">치료 종류 · 복수 선택</div><div id="seTxTypes"></div></div>';
     h += '<div class="surg-box"><div class="pick-label">진단명 · 이번 회차 진단 (복수 선택 · 직접 입력)</div><div id="seDx"></div></div>';
     h += '<div class="surg-box"><div class="pick-label">수술 종류 · 이번 회차 관련 수술 (복수 선택 · 직접 입력)</div><div id="seSurg"></div></div>';
@@ -3611,6 +3745,7 @@ h1,h2,h3,p{margin:0}
       '<button class="btn btn-primary" data-act="save-session">' + (edit ? '수정 저장' : '기록 저장') + '</button></div>';
     openSheet(h);
 
+    renderVtChips('soap');
     renderTxPicker('soap');
     renderSurgPicker('se');
     renderDxPicker('se');
@@ -3739,7 +3874,8 @@ h1,h2,h3,p{margin:0}
       soap.surg = surgListOf(p.surgery);
       soap.dx = dxListOf(p.diagnosis);
       soap.marks = parseMarks(p.bodyMarks);
-      renderTxPicker('soap'); renderTxChips(); renderSurgPicker('se'); renderDxPicker('se'); renderBodyChart();
+      soap.vt = vtNorm(p.visitType);
+      renderVtChips('soap'); renderTxPicker('soap'); renderTxChips(); renderSurgPicker('se'); renderDxPicker('se'); renderBodyChart();
     }
   }
 
@@ -3812,17 +3948,18 @@ h1,h2,h3,p{margin:0}
     'quick-next': function (el) {
       var s = scheduleById(el.getAttribute('data-id'));
       if (!s) return;
-      tryNext(s.patientId, s.date, s.time, Number(el.getAttribute('data-offset')), s.txType);
+      tryNext(s.patientId, s.date, s.time, Number(el.getAttribute('data-offset')), s.txType, s.visitType);
     },
     'patient-next': function (el) {
       var pid = el.getAttribute('data-id');
       var base = patientBaseSlot(pid);
       if (!base) {
         openBooking('09:00');
-        if (state.booking) { state.booking.patientId = pid; renderBookingBody(); }
+        var pt0 = patientById(pid);
+        if (state.booking) { state.booking.patientId = pid; state.booking.vt = vtNorm(pt0 && pt0.visitType); renderBookingBody(); renderVtChips('booking'); }
         return;
       }
-      tryNext(pid, base.date, base.time, Number(el.getAttribute('data-offset')), base.txType);
+      tryNext(pid, base.date, base.time, Number(el.getAttribute('data-offset')), base.txType, base.visitType);
     },
     'next-try': function (el) {
       var ctx = state.nextCtx;
@@ -3981,7 +4118,20 @@ h1,h2,h3,p{margin:0}
     'pick-patient': function (el) {
       if (!state.booking) return;
       state.booking.patientId = el.getAttribute('data-id');
-      renderBookingResults(); refreshBookingSave();
+      var vp = patientById(state.booking.patientId);
+      var pv = vp ? vtNorm(vp.visitType) : '';
+      if (pv) state.booking.vt = pv;   // 환자의 기본 구분을 자동 선택 (없으면 지금 선택 유지)
+      renderBookingResults(); refreshBookingSave(); renderVtChips('booking');
+    },
+    'vt-toggle': function (el) {
+      var ctx = el.getAttribute('data-ctx');
+      var v = vtNorm(el.getAttribute('data-val'));
+      if (!v) return;
+      var next = vtSelectedOf(ctx) === v ? '' : v;
+      if (ctx === 'pf' && state.patientCtx) state.patientCtx.vt = next;
+      else if (ctx === 'booking' && state.booking) state.booking.vt = next;
+      else if (ctx === 'soap' && soap) soap.vt = next;
+      renderVtChips(ctx);
     },
     'save-booking': function () {
       var b = state.booking;
@@ -3993,9 +4143,10 @@ h1,h2,h3,p{margin:0}
         delete data.birthInvalid;
         data.surgery = (b.surg || []).join(', ');
         data.diagnosis = (b.dx || []).join(', ');
+        data.visitType = vtNorm(b.vt);
         data.id = uid();
         var pat = newPatientRec(data, null);
-        var sch = newScheduleRec({ date: b.date, time: b.time, patientId: data.id, txType: (b.txTypes || []).join(', '), diagnosis: (b.dx || []).join(', ') });
+        var sch = newScheduleRec({ date: b.date, time: b.time, patientId: data.id, txType: (b.txTypes || []).join(', '), diagnosis: (b.dx || []).join(', '), visitType: vtNorm(b.vt) });
         state.data.patients.push(pat);
         state.data.schedules.push(sch);
         bumpGen();
@@ -4006,7 +4157,7 @@ h1,h2,h3,p{margin:0}
           return API.savePatient(data).then(function (res) {
             if (!res || !res.ok) throw new Error((res && res.error) || '환자 등록에 실패했습니다.');
             mergeServer('patient', res.patient, data.id);
-            return API.saveSchedule({ id: sch.id, date: sch.date, time: sch.time, patientId: (res.patient && res.patient.id) || data.id, status: '예약', txType: sch.txType, diagnosis: sch.diagnosis });
+            return API.saveSchedule({ id: sch.id, date: sch.date, time: sch.time, patientId: (res.patient && res.patient.id) || data.id, status: '예약', txType: sch.txType, diagnosis: sch.diagnosis, visitType: sch.visitType });
           }).then(function (r2) {
             if (!r2 || !r2.ok) throw new Error((r2 && r2.error) || '예약 등록에 실패했습니다.');
             mergeServer('schedule', r2.schedule, sch.id);
@@ -4016,14 +4167,14 @@ h1,h2,h3,p{margin:0}
       }
       if (!b.patientId) { toast('환자를 선택해 주세요.'); return; }
       var selPat = patientById(b.patientId);
-      var sc = newScheduleRec({ date: b.date, time: b.time, patientId: b.patientId, txType: (b.txTypes || []).join(', '), diagnosis: selPat ? (selPat.diagnosis || '') : '' });
+      var sc = newScheduleRec({ date: b.date, time: b.time, patientId: b.patientId, txType: (b.txTypes || []).join(', '), diagnosis: selPat ? (selPat.diagnosis || '') : '', visitType: vtNorm(b.vt) });
       state.data.schedules.push(sc);
       bumpGen();
       closeSheet();
       render();
       toast((selPat ? selPat.name : '환자') + ' · ' + timeLabel(b.time) + ' 예약 등록');
       queueWrite(function () {
-        return API.saveSchedule({ id: sc.id, date: sc.date, time: sc.time, patientId: sc.patientId, status: '예약', txType: sc.txType, diagnosis: sc.diagnosis })
+        return API.saveSchedule({ id: sc.id, date: sc.date, time: sc.time, patientId: sc.patientId, status: '예약', txType: sc.txType, diagnosis: sc.diagnosis, visitType: sc.visitType })
           .then(function (res) {
             if (!res || !res.ok) throw new Error((res && res.error) || '예약 등록에 실패했습니다.');
             mergeServer('schedule', res.schedule, sc.id);
@@ -4036,6 +4187,7 @@ h1,h2,h3,p{margin:0}
       if (editId) data.id = editId;
       data.surgery = (state.patientCtx && state.patientCtx.surg) ? state.patientCtx.surg.join(', ') : '';
       data.diagnosis = (state.patientCtx && state.patientCtx.dx) ? state.patientCtx.dx.join(', ') : '';
+      data.visitType = state.patientCtx ? vtNorm(state.patientCtx.vt) : '';
       if (!data.name) { toast('이름을 입력해 주세요.'); return; }
       if (data.birthInvalid) { updateBirthHint('pfBirth'); toast('생년월일 형식을 확인해 주세요 (예: 19850412)'); return; }
       delete data.birthInvalid;
@@ -4060,8 +4212,8 @@ h1,h2,h3,p{margin:0}
         render();
         toast('저장하지 못했어요 · ' + ((e && e.message) || '연결을 확인해 주세요'));
         openPatientForm(editId || null);
-        if (state.patientCtx) { state.patientCtx.surg = surgListOf(data.surgery); state.patientCtx.dx = dxListOf(data.diagnosis); }
-        renderSurgPicker('pf'); renderDxPicker('pf');
+        if (state.patientCtx) { state.patientCtx.surg = surgListOf(data.surgery); state.patientCtx.dx = dxListOf(data.diagnosis); state.patientCtx.vt = vtNorm(data.visitType); }
+        renderSurgPicker('pf'); renderDxPicker('pf'); renderVtChips('pf');
         fillPatientForm(data);
       });
     },
@@ -4250,6 +4402,7 @@ h1,h2,h3,p{margin:0}
         txType: soap && soap.types && soap.types.length ? soap.types.join(', ') : '',
         surgery: soap && soap.surg && soap.surg.length ? soap.surg.join(', ') : '',
         diagnosis: soap && soap.dx && soap.dx.length ? soap.dx.join(', ') : '',
+        visitType: soap ? vtNorm(soap.vt) : '',
         bodyMarks: soap && soap.marks.length ? JSON.stringify(soap.marks) : ''
       };
       if (ctx.sessionId) payload.id = ctx.sessionId;
@@ -4278,6 +4431,7 @@ h1,h2,h3,p{margin:0}
         txType: payload.txType,
         diagnosis: payload.diagnosis,
         surgery: payload.surgery,
+        visitType: payload.visitType,
         createdAt: (old && old.createdAt) || nowStamp(),
         updatedAt: nowStamp()
       };
@@ -4370,7 +4524,7 @@ h1,h2,h3,p{margin:0}
       var d = state.date, t = firstFreeSlot(d);
       for (var k = 1; k <= 7 && !t; k++) { d = addDays(state.date, k); t = firstFreeSlot(d); }
       openBooking(t || '09:00', d);
-      if (state.booking) { state.booking.patientId = pid; renderBookingBody(); }
+      if (state.booking) { state.booking.patientId = pid; state.booking.vt = vtNorm(p.visitType); renderBookingBody(); renderVtChips('booking'); }
     },
     'pin-key': function (el) { pinKey(el.getAttribute('data-key')); },
     'lock-menu': function () { openLockMenu(); },
@@ -4525,7 +4679,7 @@ h1,h2,h3,p{margin:0}
   /* 새 버전이 배포되면(APP_BUILD 가 다르면) 한 번만 새로 고쳐 최신 화면으로 바꾼다.
      입력 중(시트가 열려 있거나 입력창에 초점)일 때는 건너뛰고 다음 실행에 받는다. */
   (function () {
-    var mine = 'v13-6';
+    var mine = 'v13-7';
     window.addEventListener('load', function () {
       setTimeout(function () {
         if (!navigator.onLine) return;
