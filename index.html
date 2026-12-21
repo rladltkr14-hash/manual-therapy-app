@@ -163,6 +163,13 @@ h1,h2,h3,p{margin:0}
 .btn-lg{min-height:50px;font-size:15.5px;border-radius:13px;width:100%}
 .btn-icon{width:34px;height:34px;border-radius:9px;background:#f2f5fa;border:1px solid var(--line);color:var(--ink-2);font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center;margin-left:auto;flex:none}
 .menu-row{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:9px}
+.menu-row.menu-quick{align-items:center;gap:5px}
+.menu-row .mq-lab{font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:.2px;flex:none;margin-right:1px}
+.chip.mq-tx{font-size:11.5px;padding:6px 9px}
+.chip.mq-vt.out{background:#e0f2fe;color:#0369a1;border-color:#bae6fd}
+.chip.mq-vt.ward{background:#ffedd5;color:#c2410c;border-color:#fed7aa}
+.chip.mq-vt.out.on{background:#0284c7;border-color:#0284c7;color:#fff}
+.chip.mq-vt.ward.on{background:#ea580c;border-color:#ea580c;color:#fff}
 .chip{font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:9px;background:#f2f5fa;color:var(--ink-2);border:1px solid var(--line)}
 .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .chip-danger{color:var(--red);background:var(--red-soft);border-color:#f6d6d6;margin-left:auto}
@@ -2400,6 +2407,17 @@ h1,h2,h3,p{margin:0}
         '<button class="chip ' + (s.status === '완료' ? 'on' : '') + '" data-act="set-status" data-id="' + s.id + '" data-status="완료">완료</button>' +
         '<button class="chip ' + (s.status === '취소' ? 'on' : '') + '" data-act="set-status" data-id="' + s.id + '" data-status="취소">취소</button>' +
         '<button class="chip chip-danger" data-act="delete-schedule" data-id="' + s.id + '">삭제</button></div>';
+      /* 원터치 변경: 치료 종류 · 구분(외래/병동) — 누르면 바로 화면 반영 + 서버 저장 */
+      var curTxList = txListOf(s.txType);
+      var singleTx = curTxList.length === 1 ? curTxList[0] : '';
+      var curVt = vtNorm(s.visitType);
+      h += '<div class="menu-row menu-quick"><span class="mq-lab">치료 종류</span>' +
+        '<button class="chip mq-tx' + (singleTx === '도수치료' ? ' on' : '') + '" data-act="set-txtype" data-id="' + s.id + '" data-val="도수치료">도수치료</button>' +
+        '<button class="chip mq-tx' + (singleTx === '신장분사치료' ? ' on' : '') + '" data-act="set-txtype" data-id="' + s.id + '" data-val="신장분사치료">신장분사치료</button>' +
+        '<button class="chip mq-tx' + (singleTx === '신장분사치료(5)' ? ' on' : '') + '" data-act="set-txtype" data-id="' + s.id + '" data-val="신장분사치료(5)">신장분사치료(5)</button></div>';
+      h += '<div class="menu-row menu-quick"><span class="mq-lab">구분</span>' +
+        '<button class="chip mq-vt out' + (curVt === '외래' ? ' on' : '') + '" data-act="set-visit" data-id="' + s.id + '" data-val="외래">외래</button>' +
+        '<button class="chip mq-vt ward' + (curVt === '병동' ? ' on' : '') + '" data-act="set-visit" data-id="' + s.id + '" data-val="병동">병동</button></div>';
     }
     h += '</div>';
     return h;
@@ -4262,6 +4280,58 @@ h1,h2,h3,p{margin:0}
           toast('상태를 저장하지 못했어요 · ' + ((e && e.message) || '연결을 확인해 주세요'));
           refresh().then(function () { render(); }).catch(function () {});
         });
+    },
+    'set-txtype': function (el) {
+      var id = el.getAttribute('data-id');
+      var tx = String(el.getAttribute('data-val') || '');
+      var s = scheduleById(id);
+      if (!s || !tx) return;
+      var prevTx = s.txType || '';
+      if (prevTx === tx) return;
+      s.txType = tx;
+      s.updatedAt = nowStamp();
+      bumpGen();
+      state.openMenu = id;   // 메뉴를 열어 둔 채로 바로 바꾼다
+      render();
+      toast('치료 종류를 ' + tx + '(으)로 바꿨어요');
+      queueWrite(function () {
+        return API.saveSchedule({ id: s.id, date: s.date, time: s.time, patientId: s.patientId, status: s.status, txType: tx })
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '변경 실패');
+            mergeServer('schedule', res.schedule, id);
+          });
+      }).catch(function (e) {
+        s.txType = prevTx;
+        render();
+        toast('치료 종류를 저장하지 못했어요 · ' + ((e && e.message) || '연결을 확인해 주세요'));
+        refresh().then(function () { render(); }).catch(function () {});
+      });
+    },
+    'set-visit': function (el) {
+      var id = el.getAttribute('data-id');
+      var v = vtNorm(el.getAttribute('data-val'));
+      var s = scheduleById(id);
+      if (!s || !v) return;
+      var prevVt = vtNorm(s.visitType);
+      var nextVt = prevVt === v ? '' : v;   // 같은 칩을 다시 누르면 해제(미지정)
+      s.visitType = nextVt;
+      s.updatedAt = nowStamp();
+      bumpGen();
+      state.openMenu = id;
+      render();
+      toast(nextVt ? '구분을 ' + nextVt + '(으)로 바꿨어요' : '구분을 해제했어요');
+      queueWrite(function () {
+        return API.saveSchedule({ id: s.id, date: s.date, time: s.time, patientId: s.patientId, status: s.status, visitType: nextVt })
+          .then(function (res) {
+            if (!res || !res.ok) throw new Error((res && res.error) || '변경 실패');
+            mergeServer('schedule', res.schedule, id);
+          });
+      }).catch(function (e) {
+        s.visitType = prevVt;
+        render();
+        toast('구분을 저장하지 못했어요 · ' + ((e && e.message) || '연결을 확인해 주세요'));
+        refresh().then(function () { render(); }).catch(function () {});
+      });
     },
     'delete-schedule': function (el) {
       var id = el.getAttribute('data-id');
