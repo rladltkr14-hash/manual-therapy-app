@@ -395,8 +395,11 @@ h1,h2,h3,p{margin:0}
 .surgline.dxline .k{color:#0f766e}
 .surgline{display:flex;align-items:center;gap:6px;margin-top:8px;background:#faf7ff;border:1px solid #ece4fb;border-radius:10px;padding:6px 9px;flex-wrap:wrap}
 .surgline .k{font-size:10.5px;font-weight:800;color:#6d28d9;letter-spacing:.2px;flex:none}
-.wk-surg{font-size:8.5px;font-weight:800;color:#6d28d9;margin-left:3px}
-.mo-surg{font-size:9px;font-weight:800;color:#6d28d9;background:#f3edff;border-radius:4px;padding:0 3px}
+.wk-surg{display:inline-block;font-size:8px;font-weight:800;line-height:1.35;color:#6d28d9;background:#f3edff;border-radius:3px;padding:0 3px;margin-left:3px;letter-spacing:-.3px;vertical-align:1px;white-space:nowrap}
+.mo-surg{font-size:9px;font-weight:800;line-height:1.35;color:#6d28d9;background:#f3edff;border-radius:4px;padding:0 4px;letter-spacing:-.3px;white-space:nowrap}
+.wk-item.cancel .wk-surg{text-decoration:none}
+/* 좁은 화면(휴대폰)에서는 이름을 자르지 않도록 수술 배지를 이름 아래 줄에 따로 표시 */
+@media (max-width:699px){.wk-item .wk-surg{display:block;width:max-content;margin:1px 0 0}}
 .mo-txsum{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:9px 11px;margin-top:10px;box-shadow:var(--shadow)}
 .mo-txsum .hd{font-size:12px;font-weight:800;color:var(--ink-2);margin-bottom:6px;letter-spacing:-.2px}
 .mo-txrow{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed var(--line);font-size:12.5px}
@@ -769,6 +772,16 @@ h1,h2,h3,p{margin:0}
 .mv-leg{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#8a5a10}
 .mv-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;background:#fff6e8;border:1px solid #f1d4a2}
 .chip.mq-move{background:#eef4ff;color:#1d4ed8;border-color:#c7d7fb;font-size:12px}
+/* 예약 날짜·시간 선택 피커 (v13-9) — 선택(파랑) · 겹침(주황) · 지남(흐림, 선택 가능) */
+.slot-pick .chip.bk-busy{background:#fff6e8;border-color:#f1d4a2;color:#8a5a10}
+.slot-pick .chip.bk-past{background:#f2f5fa;border-color:var(--line);color:#9aa7ba}
+.slot-pick .chip.bk-past.bk-busy{background:#fff6e8;border-color:#f1d4a2;color:#8a5a10;opacity:.75}
+.slot-pick .chip.bk-sel{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 14px -8px rgba(47,111,237,.9)}
+.slot-pick .chip.bk-sel.bk-busy{background:#e8a23a;border-color:#e8a23a;color:#fff;box-shadow:none}
+.mv-leg .bk-leg-past{display:inline-flex;align-items:center;gap:4px;margin-left:8px;color:#7a879b}
+.mv-leg .bk-leg-past i{background:#f2f5fa;border-color:#cfd8e6}
+.nq.nq-pick{background:#fff;border:1px dashed var(--blue-line);color:var(--blue-dark)}
+.bk-hint{margin-top:10px}
 .loose-note{font-size:12px;color:#8a6d3b;background:#fff8e6;border:1px solid #f0e0b8;border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.45}
 .slot.loose .slot-time span{color:#b07d18;font-weight:800}
 </style>
@@ -929,7 +942,7 @@ h1,h2,h3,p{margin:0}
   /* GitHub Pages 정적 서빙 → 백엔드는 Apps Script JSON API. (?local=1 이면 브라우저 저장소 테스트 모드) */
   var GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
   var IS_GAS = !/[?&]local=1(&|$)/.test(window.location.search);
-  var APP_BUILD = 'v13-8';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
+  var APP_BUILD = 'v13-9';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
   var DEMO = /[?&]demo=1(&|$)/.test(window.location.search);
 
   var SLOT_START_MIN = 8 * 60 + 30;   // 08:30
@@ -2224,7 +2237,7 @@ h1,h2,h3,p{margin:0}
     var vk = vtKey(s.visitType);
     return '<button class="wk-item ' + sk + (vk ? ' vt-' + vk : '') + '" data-act="open-chart" data-patient="' + esc(s.patientId) + '" title="' +
       esc((p ? p.name : '삭제된 환자') + ' ' + (t || timeLabel(s.time)) + ' ' + (s.status || '예약') + (s.visitType ? ' · ' + s.visitType : '') + (p && p.surgery ? ' · ' + p.surgery : '')) + '">' +
-      '<span class="nm">' + esc(p ? p.name : '삭제') + (p && p.surgery ? '<span class="wk-surg">⚕</span>' : '') + '</span>' +
+      '<span class="nm">' + esc(p ? p.name : '삭제') + (p && p.surgery ? '<span class="wk-surg">수술</span>' : '') + '</span>' +
       (s.txType ? '<span class="tx">' + esc(txShort(s.txType)) + '</span>' : '') + '</button>';
   }
 
@@ -2299,7 +2312,7 @@ h1,h2,h3,p{margin:0}
         if (o.wait) h += '<span class="mo-b wait">예 ' + o.wait + '</span>';
         if (o.done) h += '<span class="mo-b done">완 ' + o.done + '</span>';
         if (o.tx.length) h += '<span class="mo-tx">' + esc(txShort(o.tx.join(','))) + '</span>';
-        if (o.surg) h += '<span class="mo-surg">⚕' + o.surg + '</span>';
+        if (o.surg) h += '<span class="mo-surg">수술 ' + o.surg + '</span>';
       }
       h += '</button>';
     });
@@ -2571,7 +2584,8 @@ h1,h2,h3,p{margin:0}
     h += '<div class="next-quick"><span class="nq-lab">다음 예약</span>' +
       '<button class="nq" data-act="patient-next" data-id="' + p.id + '" data-offset="7">+ 다음 주 같은 시간</button>' +
       '<button class="nq" data-act="patient-next" data-id="' + p.id + '" data-offset="3">+ 3일</button>' +
-      '<button class="nq" data-act="patient-next" data-id="' + p.id + '" data-offset="14">+ 2주</button></div>';
+      '<button class="nq" data-act="patient-next" data-id="' + p.id + '" data-offset="14">+ 2주</button>' +
+      '<button class="nq nq-pick" data-act="patient-next-pick" data-id="' + p.id + '">직접 선택</button></div>';
     h += '</div>';
 
     h += '<div class="nrs-card"><div class="nrs-card-head"><span class="h">통증 변화 (NRS)</span>' +
@@ -3324,27 +3338,140 @@ h1,h2,h3,p{margin:0}
     inp.style.borderColor = (String(v || '').trim() && !ok) ? '#e9a9a9' : '';
   }
 
-  /* ── 예약 모달 ── */
-  function openBooking(time, date) {
+  /* ── 예약 모달 ──
+     · 일반(빠른 예약): 일간/주간 달력에서 빈 칸을 눌러 연다 — 그 칸의 날짜·시간이 이미 정해져 있다.
+     · compact(환자 상세의 '예약 잡기' · '다음 예약' · '직접 선택'): 환자가 미리 선택된 채로
+       날짜와 30분 슬롯을 직접 고르는 피커를 함께 띄운다. 강제 자동 저장 없음. */
+  function curHM() { var n = new Date(); return pad(n.getHours()) + ':' + pad(n.getMinutes()); }
+
+  function bookingSubText(b) {
+    var dpart = b.date ? (dateLabel(b.date) + ' (' + dowLabel(b.date) + ')') : '날짜 선택';
+    var tpart = b.time ? (b.time + (LUNCH.indexOf(b.time) >= 0 ? ' · 점심 시간' : '')) : '시간 선택';
+    return dpart + ' · ' + tpart;
+  }
+
+  /** 오늘 기준: 지금 이후 가장 가까운 빈 30분 슬롯. 오늘 남은 빈 칸이 없으면 다음 날 첫 빈 슬롯 */
+  function bookingDefaultSlot() {
+    var today = todayStr(), now = curHM(), slots = slotList();
+    for (var i = 0; i < slots.length; i++) {
+      if (slots[i] >= now && !slotTaken(today, slots[i])) return { date: today, time: slots[i] };
+    }
+    for (var k = 1; k <= 14; k++) {
+      var d = addDays(today, k);
+      for (var j = 0; j < slots.length; j++) if (!slotTaken(d, slots[j])) return { date: d, time: slots[j] };
+    }
+    return { date: addDays(today, 1), time: slots[0] };
+  }
+
+  function bookingPatientCardHtml(p) {
+    if (!p) return '';
+    var asc = sessionsOf(p.id).slice().sort(bySessionAsc);
+    return '<div class="sel-box"><span class="avatar" style="width:34px;height:34px;border-radius:10px;font-size:14px">' + esc(String(p.name).slice(0, 1)) + '</span>' +
+      '<div><div class="nm">' + esc(p.name) + (vtBadge(p.visitType) ? ' ' + vtBadge(p.visitType) : '') + (ageText(p) ? ' · ' + esc(ageText(p)) : '') + '</div>' +
+      '<div class="mt">#' + esc(p.chartNo) + ' · ' + esc(p.mainArea || '부위 미지정') + ' · ' + asc.length + (p.goalSessions ? '/' + p.goalSessions : '') + '회</div></div></div>';
+  }
+
+  /** 예약 피커 슬롯: 선택(파랑) · 겹침(주황 · 이름) · 지남(흐림 — 눌러서 선택은 가능) */
+  function bookingSlotsHtml(date, selTime) {
+    var today = todayStr(), now = curHM();
+    var h = '';
+    slotList().forEach(function (t) {
+      var sel = (selTime === t);
+      var occ = slotOccupant(date, t);
+      var past = (date < today) || (date === today && t < now);
+      var cls = 'chip' + (occ ? ' bk-busy' : '') + (past ? ' bk-past' : '') + (sel ? ' bk-sel' : '');
+      var sub = '', title = t;
+      if (occ) {
+        var op = patientById(occ.patientId);
+        var onm = op ? op.name : '다른 환자';
+        sub = '<span class="mv-sub">겹침 · ' + esc(clip(onm, 5)) + '</span>';
+        title = t + ' · ' + onm + ' 예약 있음(겹침)';
+      } else if (past) {
+        sub = '<span class="mv-sub">지남</span>';
+        title = t + ' · 이미 지난 시간';
+      }
+      h += '<button type="button" class="' + cls + '" data-act="bk-slot" data-time="' + t + '" aria-pressed="' + (sel ? 'true' : 'false') + '" title="' + esc(title) + '">' + t + sub + '</button>';
+    });
+    return h;
+  }
+
+  /** 예약 피커의 부제·날짜 라벨·슬롯·안내·저장 버튼을 한 번에 갱신 */
+  function refreshBookingPicker() {
+    var b = state.booking;
+    if (!b) return;
+    if (b.compact) {
+      var sub = document.getElementById('bkSub');
+      if (sub) {
+        var sp = b.patientId ? patientById(b.patientId) : null;
+        sub.textContent = (sp ? sp.name + ' · ' : '') + bookingSubText(b);
+      }
+      var inp = document.getElementById('bkDate');
+      if (inp && b.date && inp.value !== b.date) inp.value = b.date;
+      var lab = document.getElementById('bkDayLab');
+      if (lab) lab.textContent = b.date ? (dateLabel(b.date) + ' (' + dowLabel(b.date) + ')') : '날짜를 선택하세요';
+      var host = document.getElementById('bkSlots');
+      if (host) host.innerHTML = b.date ? bookingSlotsHtml(b.date, b.time) : '';
+      var hint = document.getElementById('bkHint');
+      if (hint) {
+        if (b.note) { hint.className = 'loose-note bk-hint'; hint.textContent = b.note; }
+        else { hint.className = 'hint bk-hint'; hint.textContent = '시간 칸을 누르면 선택돼요. 이미 지난 시간은 ‘지남’으로 흐리게 표시되고, 눌러서 선택할 수도 있어요.'; }
+      }
+    }
+    refreshBookingSave();
+  }
+
+  /** 예약 피커의 날짜 입력이 바뀌었을 때 */
+  function onBookingDateInput() {
+    var b = state.booking;
+    if (!b) return;
+    var inp = document.getElementById('bkDate');
+    var v = inp ? (inp.value || '') : '';
+    b.date = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+    refreshBookingPicker();
+  }
+
+  function openBooking(time, date, opts) {
+    opts = opts || {};
     var d = date || state.date;
-    state.booking = { date: d, time: time, patientId: null, query: '', mode: 'pick', txTypes: ['신장분사치료'], surg: [], dx: [], vt: '' };
-    var h = '<div class="sheet-head"><div><div class="sheet-title">빠른 예약</div>' +
-      '<div class="sheet-sub">' + esc(dateLabel(d)) + ' (' + esc(dowLabel(d)) + ') · ' + esc(time) +
-      (LUNCH.indexOf(time) >= 0 ? ' · 점심 시간' : '') + '</div></div>' +
+    var t = timeLabel(time) || '';
+    var selP = opts.patientId ? patientById(opts.patientId) : null;
+    var compact = !!selP;
+    var txSel = ['신장분사치료'];
+    if (opts.txType) { var tl = txListOf(opts.txType); if (tl.length) txSel = tl; }
+    var vtSel = selP ? (vtNorm(opts.visitType) || vtNorm(selP.visitType)) : '';
+    state.booking = { date: d, time: t, patientId: selP ? selP.id : null, query: '', mode: 'pick', compact: compact, note: opts.note || '', txTypes: txSel, surg: [], dx: [], vt: vtSel };
+    var h = '<div class="sheet-head"><div><div class="sheet-title">' + (compact ? '예약 날짜·시간 선택' : '빠른 예약') + '</div>' +
+      '<div class="sheet-sub" id="bkSub">' + esc(bookingSubText(state.booking)) + '</div></div>' +
       '<button class="btn-icon" style="margin-left:auto;margin-top:0" data-act="close-sheet" aria-label="닫기">✕</button></div>';
     h += '<div class="sheet-body">';
-    h += '<div class="mini-toggle"><button class="' + (state.booking.mode === 'pick' ? 'on' : '') + '" data-act="booking-mode" data-mode="pick">기존 환자</button>' +
-      '<button class="' + (state.booking.mode === 'new' ? 'on' : '') + '" data-act="booking-mode" data-mode="new">신규 환자</button></div>';
-    h += '<div class="tx-box" style="margin-bottom:12px"><div class="pick-label">치료 종류 · 복수 선택</div><div id="bookingTx"></div></div>';
-    h += '<div class="tx-box" style="margin-bottom:12px"><div class="pick-label">구분 · 외래 / 병동 (다시 누르면 해제)</div><div id="bookingVt"></div></div>';
-    h += '<div id="bookingBody"></div>';
+    if (compact) {
+      h += bookingPatientCardHtml(selP);
+      h += '<div class="mv-date" style="margin-top:10px"><label class="field"><span>날짜</span><input type="date" id="bkDate" value="' + esc(d) + '" autocomplete="off"></label></div>';
+      h += '<div class="mv-quickrow">' +
+        '<button type="button" class="chip" data-act="bk-quick" data-date="' + todayStr() + '">오늘</button>' +
+        '<button type="button" class="chip" data-act="bk-quick" data-date="' + addDays(todayStr(), 1) + '">+1일</button>' +
+        '<button type="button" class="chip" data-act="bk-quick" data-date="' + addDays(todayStr(), 3) + '">+3일</button>' +
+        '<button type="button" class="chip" data-act="bk-quick" data-date="' + addDays(todayStr(), 7) + '">+1주</button></div>';
+      h += '<div class="mv-daylab"><span>시간 선택 · <b id="bkDayLab"></b></span><span class="mv-leg"><i></i>겹침<span class="bk-leg-past"><i></i>지남</span></span></div>';
+      h += '<div class="slot-pick" id="bkSlots"></div>';
+      h += '<div id="bkHint"></div>';
+      h += '<div class="tx-box" style="margin:12px 0"><div class="pick-label">치료 종류 · 복수 선택</div><div id="bookingTx"></div></div>';
+      h += '<div class="tx-box" style="margin-bottom:4px"><div class="pick-label">구분 · 외래 / 병동 (다시 누르면 해제)</div><div id="bookingVt"></div></div>';
+    } else {
+      h += '<div class="mini-toggle"><button class="' + (state.booking.mode === 'pick' ? 'on' : '') + '" data-act="booking-mode" data-mode="pick">기존 환자</button>' +
+        '<button class="' + (state.booking.mode === 'new' ? 'on' : '') + '" data-act="booking-mode" data-mode="new">신규 환자</button></div>';
+      h += '<div class="tx-box" style="margin-bottom:12px"><div class="pick-label">치료 종류 · 복수 선택</div><div id="bookingTx"></div></div>';
+      h += '<div class="tx-box" style="margin-bottom:12px"><div class="pick-label">구분 · 외래 / 병동 (다시 누르면 해제)</div><div id="bookingVt"></div></div>';
+      h += '<div id="bookingBody"></div>';
+    }
     h += '</div>';
     h += '<div class="sheet-foot"><button class="btn btn-ghost" data-act="close-sheet">취소</button>' +
       '<button class="btn btn-primary" data-act="save-booking" id="bookingSave">예약 등록</button></div>';
     openSheet(h);
     renderTxPicker('booking');
     renderVtChips('booking');
-    renderBookingBody();
+    if (!compact) renderBookingBody();
+    refreshBookingPicker();
   }
 
   /* 검색 결과만 다시 그린다 — 입력칸은 그대로 두어 한글 조합·커서가 끊기지 않는다 */
@@ -3414,13 +3541,20 @@ h1,h2,h3,p{margin:0}
     refreshBookingSave();
   }
 
-  /** 예약 등록 버튼 글자만 갱신 — 환자를 고를 때마다 모달 전체를 다시 그리지 않는다 */
+  /** 예약 등록 버튼 글자만 갱신 — 환자를 고를 때마다 모달 전체를 다시 그리지 않는다.
+     환자 상세에서 연 피커(compact)는 날짜·시간 선택과 겹침 여부까지 반영한다. */
   function refreshBookingSave() {
     var b = state.booking;
     var saveBtn = document.getElementById('bookingSave');
     if (!b || !saveBtn) return;
-    if (b.mode === 'new') { saveBtn.textContent = '등록 후 예약'; return; }
     var selP = b.patientId ? patientById(b.patientId) : null;
+    if (b.compact) {
+      if (!b.date) { saveBtn.disabled = true; saveBtn.textContent = '날짜를 선택하세요'; return; }
+      if (!b.time) { saveBtn.disabled = true; saveBtn.textContent = '시간을 선택하세요'; return; }
+      if (slotOccupant(b.date, b.time)) { saveBtn.disabled = true; saveBtn.textContent = '겹침 · 다른 시간 선택'; return; }
+    }
+    saveBtn.disabled = false;
+    if (b.mode === 'new') { saveBtn.textContent = '등록 후 예약'; return; }
     saveBtn.textContent = selP ? selP.name + ' 예약 등록' : '예약 등록';
   }
 
@@ -4105,15 +4239,50 @@ h1,h2,h3,p{margin:0}
       tryNext(s.patientId, s.date, s.time, Number(el.getAttribute('data-offset')), s.txType, s.visitType);
     },
     'patient-next': function (el) {
+      /* v13-9: 곧바로 저장하지 않는다 — 그 날짜·시간을 기본값으로 채운 날짜·시간 선택 피커를 연다.
+         같은 시간에 이미 예약이 있으면 그 슬롯은 '겹침'으로 보이고, 가장 가까운 빈 시간을 골라 둔다(안내 표시). */
       var pid = el.getAttribute('data-id');
+      var pt = patientById(pid);
+      if (!pt) return;
       var base = patientBaseSlot(pid);
       if (!base) {
-        openBooking('09:00');
-        var pt0 = patientById(pid);
-        if (state.booking) { state.booking.patientId = pid; state.booking.vt = vtNorm(pt0 && pt0.visitType); renderBookingBody(); renderVtChips('booking'); }
+        var df0 = bookingDefaultSlot();
+        openBooking(df0.time, df0.date, { patientId: pid, visitType: vtNorm(pt.visitType) });
         return;
       }
-      tryNext(pid, base.date, base.time, Number(el.getAttribute('data-offset')), base.txType, base.visitType);
+      var off = Number(el.getAttribute('data-offset')) || 7;
+      var wantDate = addDays(base.date, off);
+      var wantTime = timeLabel(base.time) || '09:00';
+      var note = '';
+      if (slotTaken(wantDate, wantTime)) {
+        var alt = nearestFree(wantDate, wantTime, 1)[0];
+        if (alt) {
+          note = dateLabel(wantDate) + ' ' + wantTime + '에 이미 예약이 있어 가장 가까운 빈 시간(' + dateLabel(alt.date) + ' ' + alt.time + ')을 골라 뒀어요. 확인 후 등록하세요.';
+          wantDate = alt.date; wantTime = alt.time;
+        }
+      }
+      openBooking(wantTime, wantDate, { patientId: pid, txType: base.txType || '', visitType: base.visitType || vtNorm(pt.visitType), note: note });
+    },
+    'patient-next-pick': function (el) {
+      /* 직접 선택: 오늘 지금 이후 가장 가까운 빈 슬롯(없으면 다음 날 첫 슬롯)을 기본값으로 피커를 연다 */
+      var pid = el.getAttribute('data-id');
+      var pt = patientById(pid);
+      if (!pt) return;
+      var base0 = patientBaseSlot(pid);
+      var df = bookingDefaultSlot();
+      openBooking(df.time, df.date, { patientId: pid, txType: base0 ? base0.txType : '', visitType: (base0 && base0.visitType) || vtNorm(pt.visitType) });
+    },
+    'bk-slot': function (el) {
+      if (!state.booking) return;
+      state.booking.time = el.getAttribute('data-time') || '';
+      refreshBookingPicker();
+    },
+    'bk-quick': function (el) {
+      if (!state.booking) return;
+      var qd = el.getAttribute('data-date');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(qd || '')) return;
+      state.booking.date = qd;
+      refreshBookingPicker();
     },
     'next-try': function (el) {
       var ctx = state.nextCtx;
@@ -4290,6 +4459,14 @@ h1,h2,h3,p{margin:0}
     'save-booking': function () {
       var b = state.booking;
       if (!b) return;
+      if (!b.date) { toast('날짜를 선택해 주세요.'); return; }
+      if (!b.time) { toast('시간을 선택해 주세요.'); return; }
+      var dup = slotOccupant(b.date, b.time);
+      if (dup) {
+        var dp = patientById(dup.patientId);
+        toast((dp ? dp.name : '다른 환자') + ' 예약이 있는 시간이에요. 다른 시간을 골라 주세요.');
+        return;
+      }
       if (b.mode === 'new') {
         var data = readPatientForm('np');
         if (!data.name) { toast('이름을 입력해 주세요.'); return; }
@@ -4306,7 +4483,7 @@ h1,h2,h3,p{margin:0}
         bumpGen();
         closeSheet();
         render();
-        toast(pat.name + ' · ' + timeLabel(b.time) + ' 예약 등록');
+        toast(pat.name + ' · ' + dateLabel(b.date) + ' (' + dowLabel(b.date) + ') ' + timeLabel(b.time) + ' 예약 등록');
         queueWrite(function () {
           return API.savePatient(data).then(function (res) {
             if (!res || !res.ok) throw new Error((res && res.error) || '환자 등록에 실패했습니다.');
@@ -4326,7 +4503,7 @@ h1,h2,h3,p{margin:0}
       bumpGen();
       closeSheet();
       render();
-      toast((selPat ? selPat.name : '환자') + ' · ' + timeLabel(b.time) + ' 예약 등록');
+      toast((selPat ? selPat.name : '환자') + ' · ' + dateLabel(b.date) + ' (' + dowLabel(b.date) + ') ' + timeLabel(b.time) + ' 예약 등록');
       queueWrite(function () {
         return API.saveSchedule({ id: sc.id, date: sc.date, time: sc.time, patientId: sc.patientId, status: '예약', txType: sc.txType, diagnosis: sc.diagnosis, visitType: sc.visitType })
           .then(function (res) {
@@ -4745,14 +4922,14 @@ h1,h2,h3,p{margin:0}
       });
     },
     'patient-schedule': function (el) {
+      /* v13-9: 당일 첫 빈 시간에 바로 ꜂히던 동작을 없앴다. 날짜·시간 선택 피커를 연다.
+         기본값 = 오늘 지금 이후 가장 가까운 빈 슬롯, 오늘 빈 칸이 없으면 다음 날 첫 슬롯. */
       var pid = el.getAttribute('data-id');
       var p = patientById(pid);
       if (!p) return;
-      // openBooking(시간, 날짜) — 시간 자리에 날짜를 넘겨서 시트에 '2026-' 같은 값이 저장되던 버그를 고쳤다
-      var d = state.date, t = firstFreeSlot(d);
-      for (var k = 1; k <= 7 && !t; k++) { d = addDays(state.date, k); t = firstFreeSlot(d); }
-      openBooking(t || '09:00', d);
-      if (state.booking) { state.booking.patientId = pid; state.booking.vt = vtNorm(p.visitType); renderBookingBody(); renderVtChips('booking'); }
+      var base = patientBaseSlot(pid);
+      var def = bookingDefaultSlot();
+      openBooking(def.time, def.date, { patientId: pid, txType: base ? base.txType : '', visitType: (base && base.visitType) || vtNorm(p.visitType) });
     },
     'pin-key': function (el) { pinKey(el.getAttribute('data-key')); },
     'lock-menu': function () { openLockMenu(); },
@@ -4792,6 +4969,7 @@ h1,h2,h3,p{margin:0}
     var t = ev.target;
     if (!t || !t.id) return;
     if (t.id === 'mvDate') { refreshMoveModal(); return; }
+    if (t.id === 'bkDate') { onBookingDateInput(); return; }
     if (t.id === 'searchInput') {
       state.search = t.value;
       queuePaint(renderPatientList);   // 한 프레임에 한 번만 — 타자마다 목록 전체를 다시 만들지 않는다
@@ -4821,6 +4999,7 @@ h1,h2,h3,p{margin:0}
     var t = ev.target;
     if (!t || !t.id) return;
     if (t.id === 'mvDate') { refreshMoveModal(); return; }
+    if (t.id === 'bkDate') { onBookingDateInput(); return; }
     if (/^(pf|np)BirthCal$/.test(t.id)) {
       var txtId = t.id.replace(/Cal$/, '');
       var txt = document.getElementById(txtId);
@@ -4909,7 +5088,7 @@ h1,h2,h3,p{margin:0}
   /* 새 버전이 배포되면(APP_BUILD 가 다르면) 한 번만 새로 고쳐 최신 화면으로 바꾼다.
      입력 중(시트가 열려 있거나 입력창에 초점)일 때는 건너뛰고 다음 실행에 받는다. */
   (function () {
-    var mine = 'v13-8';
+    var mine = 'v13-9';
     window.addEventListener('load', function () {
       setTimeout(function () {
         if (!navigator.onLine) return;
