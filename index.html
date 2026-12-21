@@ -944,7 +944,7 @@ h1,h2,h3,p{margin:0}
   /* GitHub Pages 정적 서빙 → 백엔드는 Apps Script JSON API. (?local=1 이면 브라우저 저장소 테스트 모드) */
   var GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
   var IS_GAS = !/[?&]local=1(&|$)/.test(window.location.search);
-  var APP_BUILD = 'v13-9';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
+  var APP_BUILD = 'v13-10';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
   var DEMO = /[?&]demo=1(&|$)/.test(window.location.search);
 
   var SLOT_START_MIN = 8 * 60 + 30;   // 08:30
@@ -954,9 +954,9 @@ h1,h2,h3,p{margin:0}
   var LS_KEY = DEMO ? 'mt_app_demo_v3' : 'mt_app_v1';
 
   /* 치료 종류 — 실제 쓰는 3가지(신장분사치료·신장분사치료(5)·도수치료)를 앞에 크게 */
-  var TX_TYPES = ['신장분사치료', '신장분사치료(5)', '도수치료', '체외충격파', '운동치료'];
-  var TX_MAIN = ['신장분사치료', '신장분사치료(5)', '도수치료'];
-  var TX_SHORT = { '신장분사치료': '신장', '신장분사치료(5)': '신장5', '도수치료': '도수', '체외충격파': '충격', '운동치료': '운동' };
+  var TX_TYPES = ['신장분사치료', '신장분사치료(5)', '도수치료', '걷기운동 ROM', '체외충격파', '운동치료'];
+  var TX_MAIN = ['신장분사치료', '신장분사치료(5)', '도수치료', '걷기운동 ROM'];
+  var TX_SHORT = { '신장분사치료': '신장', '신장분사치료(5)': '신장5', '도수치료': '도수', '걷기운동 ROM': '걷기ROM', '체외충격파': '충격', '운동치료': '운동' };
 
   /* 원터치 다음 예약 간격 */
   var NEXT_OFFSETS = [
@@ -2324,7 +2324,7 @@ h1,h2,h3,p{margin:0}
   /** 월간 뷰 — 이 달 치료 종류별 예약·완료 건수 집계 (주요 3종은 0건이어도 항상 표시) */
   function moTxSumHtml(keys, map) {
     map = map || {};
-    var MAIN = ['신장분사치료', '신장분사치료(5)', '도수치료'];
+    var MAIN = ['신장분사치료', '신장분사치료(5)', '도수치료', '걷기운동 ROM'];
     var order = MAIN.slice();
     (keys || []).forEach(function (t) { if (order.indexOf(t) < 0) order.push(t); });
     var rest = order.slice(MAIN.length).sort(function (a, b) {
@@ -2447,7 +2447,8 @@ h1,h2,h3,p{margin:0}
       h += '<div class="menu-row menu-quick"><span class="mq-lab">치료 종류</span>' +
         '<button class="chip mq-tx' + (singleTx === '도수치료' ? ' on' : '') + '" data-act="set-txtype" data-id="' + s.id + '" data-val="도수치료">도수치료</button>' +
         '<button class="chip mq-tx' + (singleTx === '신장분사치료' ? ' on' : '') + '" data-act="set-txtype" data-id="' + s.id + '" data-val="신장분사치료">신장분사치료</button>' +
-        '<button class="chip mq-tx' + (singleTx === '신장분사치료(5)' ? ' on' : '') + '" data-act="set-txtype" data-id="' + s.id + '" data-val="신장분사치료(5)">신장분사치료(5)</button></div>';
+        '<button class="chip mq-tx' + (singleTx === '신장분사치료(5)' ? ' on' : '') + '" data-act="set-txtype" data-id="' + s.id + '" data-val="신장분사치료(5)">신장분사치료(5)</button>' +
+        '<button class="chip mq-tx' + (singleTx === '걷기운동 ROM' ? ' on' : '') + '" data-act="set-txtype" data-id="' + s.id + '" data-val="걷기운동 ROM">걷기운동 ROM</button></div>';
       h += '<div class="menu-row menu-quick"><span class="mq-lab">구분</span>' +
         '<button class="chip mq-vt out' + (curVt === '외래' ? ' on' : '') + '" data-act="set-visit" data-id="' + s.id + '" data-val="외래">외래</button>' +
         '<button class="chip mq-vt ward' + (curVt === '병동' ? ' on' : '') + '" data-act="set-visit" data-id="' + s.id + '" data-val="병동">병동</button></div>';
@@ -5090,7 +5091,7 @@ h1,h2,h3,p{margin:0}
   /* 새 버전이 배포되면(APP_BUILD 가 다르면) 한 번만 새로 고쳐 최신 화면으로 바꾼다.
      입력 중(시트가 열려 있거나 입력창에 초점)일 때는 건너뛰고 다음 실행에 받는다. */
   (function () {
-    var mine = 'v13-9';
+    var mine = 'v13-10';
     window.addEventListener('load', function () {
       setTimeout(function () {
         if (!navigator.onLine) return;
