@@ -254,6 +254,13 @@ h1,h2,h3,p{margin:0}
 .tk.p{background:#e6f7f1;color:#0a7a55}
 .tk.i{background:#fdf1de;color:#a2620f}
 .tk.e{background:#fde7f1;color:#b81f66}
+.tk.talk{background:#e0f2fe;color:#0369a1}
+.talk-card{margin-top:8px;background:#f4f9ff;border:1px solid #d5e6ff;border-radius:12px;padding:9px 11px}
+.talk-card .talk-head{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.talk-card .talk-k{font-size:11px;font-weight:800;color:#0369a1;letter-spacing:-.1px}
+.talk-card .talk-meta{font-size:10.5px;font-weight:700;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.talk-card .talk-txt{font-size:12.5px;color:var(--ink-2);white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.trow.talk .tt{color:var(--ink-2)}
 .trow .tt{white-space:pre-wrap;word-break:break-word;min-width:0;flex:1}
 .tactions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
 .linkbtn{font-size:12px;font-weight:700;color:var(--muted);padding:4px 8px;border-radius:7px}
@@ -350,6 +357,8 @@ h1,h2,h3,p{margin:0}
 .soap-pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:8px;color:#fff;font-size:12px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;flex:none}
 .soap-pill.s{background:#3b82f6} .soap-pill.o{background:#0d9488} .soap-pill.a{background:#7c3aed}
 .soap-pill.p{background:#0e9f6e} .soap-pill.i{background:#ea8a1f} .soap-pill.e{background:#db2777}
+.soap-pill.talk{background:#0284c7}
+.soap-sec.talk-sec{background:#f3f9ff;border-color:#d5e6ff}
 .soap-sub{font-size:11.5px;font-weight:600;color:var(--faint);letter-spacing:-.1px}
 .soap-sec textarea{
   width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 11px;
@@ -944,7 +953,7 @@ h1,h2,h3,p{margin:0}
   /* GitHub Pages 정적 서빙 → 백엔드는 Apps Script JSON API. (?local=1 이면 브라우저 저장소 테스트 모드) */
   var GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
   var IS_GAS = !/[?&]local=1(&|$)/.test(window.location.search);
-  var APP_BUILD = 'v13-10';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
+  var APP_BUILD = 'v13-11';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
   var DEMO = /[?&]demo=1(&|$)/.test(window.location.search);
 
   var SLOT_START_MIN = 8 * 60 + 30;   // 08:30
@@ -1483,6 +1492,7 @@ h1,h2,h3,p{margin:0}
         p: '압 약하게 유지. 다음 회차 복횡근 + 둔근 강화 추가.',
         i: '관절가동술, 근막이완',
         e: '시술 직후 통증 7→5. 허리 굴곡 범위 소폭 증가.',
+        talkMemo: '사무직 · 하루 대부분 앉아서 일하고 퇴근 후 운전을 오래 함. 도수 압은 약하게 선호.',
         bodyMarks: JSON.stringify([{ view: 'back', x: 50, y: 52, type: 'pain' }, { view: 'back', x: 60, y: 50, type: 'tx' }]),
         createdAt: d(-14) + ' 10:00:00' },
       { id: 'r2', patientId: 'p1', scheduleId: '', date: d(-7), time: '09:00', sessionNo: 2, nrs: 6,
@@ -1501,6 +1511,7 @@ h1,h2,h3,p{margin:0}
         p: '압 유지, 코어 운동 10회 3세트로 증량. 다음 회차 허리 가동성 재평가.',
         i: '근막이완, 트리거포인트, 능동·저항운동',
         e: '통증 4→3. 자세 유지 시간 늘어남.',
+        talkMemo: '주말에 등산 다녀온 후 허리가 조금 뻐근하다고 하심. 회사에서 앉아 있는 시간이 길어 오후에 더 뻐근해함.',
         bodyMarks: JSON.stringify([{ view: 'back', x: 48, y: 54, type: 'pain' }, { view: 'front', x: 50, y: 58, type: 'tx' }]),
         createdAt: d(-2) + ' 10:05:00' },
       { id: 'r4', patientId: 'p2', scheduleId: '', date: d(-6), time: '10:30', sessionNo: 1, nrs: 6,
@@ -1519,6 +1530,7 @@ h1,h2,h3,p{margin:0}
         p: '외회전 근 강화 유지. 다음 회차 팔 위로 뻗는 동작 재평가.',
         i: '트리거포인트, 스트레칭, 능동·저항운동',
         e: '통증 4→2. 120도 부근 통증 감소.',
+        talkMemo: '자녀분 졸업식 준비 중 · 다음 주 수요일은 바쁘다고 하심. 모니터 높이를 올렸다고 함.',
         bodyMarks: '',
         createdAt: d(-1) + ' 11:10:00' },
       { id: 'r6', patientId: 'p3', scheduleId: '', date: d(-9), time: '14:00', sessionNo: 1, nrs: 5,
@@ -1537,6 +1549,7 @@ h1,h2,h3,p{margin:0}
         p: '강화 운동 주 3회 자가 수행. 다음 회차 보행 패턴 점검.',
         i: '관절가동술, MET, 능동·저항운동',
         e: '통증 3→2. 계단 오르내리기 자신감 증가.',
+        talkMemo: '손자 목욕을 시켜주고 나서 무릎이 시큰했다고 하심. 아내분과 저녁 산책을 시작함.',
         bodyMarks: JSON.stringify([{ view: 'front', x: 59, y: 66, type: 'pain' }, { view: 'front', x: 59, y: 62, type: 'tx' }]),
         createdAt: t + ' 15:00:00' }
     ];
@@ -1624,6 +1637,7 @@ h1,h2,h3,p{margin:0}
     x.txType = String(x.txType == null ? '' : x.txType);
     x.diagnosis = String(x.diagnosis == null ? '' : x.diagnosis);
     x.visitType = vtNorm(x.visitType);
+    x.talkMemo = String(x.talkMemo == null ? '' : x.talkMemo);
     return x;
   }
 
@@ -1753,6 +1767,7 @@ h1,h2,h3,p{margin:0}
         rec.sessionNo = num(rec.sessionNo) || 1;
         rec.bodyMarks = rec.bodyMarks || '';
         rec.visitType = vtNorm(rec.visitType);
+        rec.talkMemo = (rec.talkMemo == null) ? '' : String(rec.talkMemo).trim();
         normSessionRec(rec);
         rec.updatedAt = nowStamp();
         var k = -1;
@@ -1940,7 +1955,7 @@ h1,h2,h3,p{margin:0}
   var REC_FIELDS = {
     patient: ['chartNo', 'name', 'birthDate', 'age', 'ageFromBirth', 'mainArea', 'goalSessions', 'notes', 'diagnosis', 'surgery', 'visitType', 'active'],
     schedule: ['date', 'time', 'patientId', 'status', 'memo', 'txType', 'diagnosis', 'visitType'],
-    session: ['patientId', 'scheduleId', 'date', 'time', 'sessionNo', 'nrs', 's', 'o', 'a', 'p', 'i', 'e', 'bodyMarks', 'txType', 'diagnosis', 'surgery', 'visitType']
+    session: ['patientId', 'scheduleId', 'date', 'time', 'sessionNo', 'nrs', 's', 'o', 'a', 'p', 'i', 'e', 'bodyMarks', 'txType', 'diagnosis', 'surgery', 'visitType', 'talkMemo']
   };
   function recList(kind) {
     return kind === 'patient' ? state.data.patients : (kind === 'schedule' ? state.data.schedules : state.data.sessions);
@@ -2537,6 +2552,11 @@ h1,h2,h3,p{margin:0}
     var at = ageText(p);
     var vtCount = { out: 0, ward: 0, none: 0 };
     asc.forEach(function (s) { vtCount[vtKey(s.visitType) || 'none']++; });
+    /* 대화·근황 메모(talkMemo)가 남아 있는 가장 최근 회차 — 상단 미리보기용 */
+    var latestTalk = null;
+    for (var ti = asc.length - 1; ti >= 0; ti--) {
+      if (String(asc[ti].talkMemo || '').trim()) { latestTalk = asc[ti]; break; }
+    }
     var vtSumHtml = asc.length
       ? '<div class="vt-sum"><span class="k">받은 횟수</span><span class="v">총 ' + asc.length + '회 ' +
         '<span class="paren">(</span><span class="vtx out">외래 ' + vtCount.out + '</span> · <span class="vtx ward">병동 ' + vtCount.ward + '</span>' +
@@ -2572,6 +2592,11 @@ h1,h2,h3,p{margin:0}
 
     h += '<div class="notes"><span class="k">기저 특징 · 주의사항</span>' +
       (p.notes ? '<span class="ntext">' + esc(p.notes) + '</span>' : '<span class="muted">등록된 특이사항이 없습니다.</span>') + '</div>';
+    if (latestTalk) {
+      h += '<div class="talk-card" id="talkPreview"><div class="talk-head"><span class="talk-k">💬 지난 대화</span>' +
+        '<span class="talk-meta">' + esc(latestTalk.sessionNo) + '회차 · ' + esc(dateLabel(latestTalk.date)) + '</span></div>' +
+        '<div class="talk-txt">' + esc(latestTalk.talkMemo) + '</div></div>';
+    }
     if (p.diagnosis) {
       h += '<div class="surgline dxline"><span class="k">진단</span>' + dxBadges(p.diagnosis) + '</div>';
     }
@@ -2636,6 +2661,9 @@ h1,h2,h3,p{margin:0}
             (String(row.v || '').trim() ? esc(row.v) : '') +
             (row.k === 'o' ? minibody(marks) : '') + '</div></div>';
         });
+        if (String(s.talkMemo || '').trim()) {
+          h += '<div class="trow talk"><span class="tk talk">💬 대화</span><div class="tt">' + esc(s.talkMemo) + '</div></div>';
+        }
         h += '<div class="tactions">' +
           '<button class="linkbtn" data-act="edit-session" data-id="' + s.id + '">수정</button>' +
           '<button class="linkbtn danger" data-act="delete-session" data-id="' + s.id + '">삭제</button></div></div>';
@@ -4031,6 +4059,12 @@ h1,h2,h3,p{margin:0}
       '<textarea id="seE" rows="2" placeholder="예: 통증 6→4. 굴곡 범위 10° 증가. 어지럼 없음">' + esc(edit ? edit.e : '') + '</textarea>' +
       '</div>';
 
+    /* 💬 대화 · 근황 메모 (v13-11) — SOAPIE · 진료 기록과 별도, 다음 회차 전에 바로 보인다 */
+    h += '<div class="soap-sec talk-sec">' +
+      '<div class="soap-head"><span class="soap-pill talk">💬 대화 · 근황 메모</span><span class="soap-sub">직업 · 최근 일상 · 치료 중 나눈 이야기</span></div>' +
+      '<textarea id="seTalk" rows="2" placeholder="예: 직업, 최근 일상, 치료 중 나눈 이야기 (다음 회차 전에 바로 보입니다)">' + esc(edit ? (edit.talkMemo || '') : '') + '</textarea>' +
+      '</div>';
+
     h += '</div></div>';
     h += '<div class="sheet-foot"><button class="btn btn-ghost" data-act="close-sheet">취소</button>' +
       '<button class="btn btn-primary" data-act="save-session">' + (edit ? '수정 저장' : '기록 저장') + '</button></div>';
@@ -4156,7 +4190,7 @@ h1,h2,h3,p{margin:0}
     set('seDate', p.date); set('seTime', p.time); set('seNo', p.sessionNo);
     var nrs = document.getElementById('seNrs');
     if (nrs) { nrs.value = p.nrs; var out = document.getElementById('nrsOut'); if (out) out.textContent = p.nrs; }
-    set('seS', p.s); set('seO', p.o); set('seA', p.a); set('seP', p.p); set('seE', p.e);
+    set('seS', p.s); set('seO', p.o); set('seA', p.a); set('seP', p.p); set('seE', p.e); set('seTalk', p.talkMemo);
     var iv = parseIText(p.i || '');
     set('seICustom', iv.custom);
     if (soap) {
@@ -4811,6 +4845,7 @@ h1,h2,h3,p{margin:0}
         surgery: soap && soap.surg && soap.surg.length ? soap.surg.join(', ') : '',
         diagnosis: soap && soap.dx && soap.dx.length ? soap.dx.join(', ') : '',
         visitType: soap ? vtNorm(soap.vt) : '',
+        talkMemo: val('seTalk').trim(),
         bodyMarks: soap && soap.marks.length ? JSON.stringify(soap.marks) : ''
       };
       if (ctx.sessionId) payload.id = ctx.sessionId;
@@ -4840,6 +4875,7 @@ h1,h2,h3,p{margin:0}
         diagnosis: payload.diagnosis,
         surgery: payload.surgery,
         visitType: payload.visitType,
+        talkMemo: payload.talkMemo,
         createdAt: (old && old.createdAt) || nowStamp(),
         updatedAt: nowStamp()
       };
@@ -5091,7 +5127,7 @@ h1,h2,h3,p{margin:0}
   /* 새 버전이 배포되면(APP_BUILD 가 다르면) 한 번만 새로 고쳐 최신 화면으로 바꾼다.
      입력 중(시트가 열려 있거나 입력창에 초점)일 때는 건너뛰고 다음 실행에 받는다. */
   (function () {
-    var mine = 'v13-10';
+    var mine = 'v13-11';
     window.addEventListener('load', function () {
       setTimeout(function () {
         if (!navigator.onLine) return;
