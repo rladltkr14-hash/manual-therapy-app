@@ -408,7 +408,7 @@ h1,h2,h3,p{margin:0}
 .mo-surg{font-size:9px;font-weight:800;line-height:1.35;color:#6d28d9;background:#f3edff;border-radius:4px;padding:0 4px;letter-spacing:-.3px;white-space:nowrap}
 .wk-item.cancel .wk-surg{text-decoration:none}
 /* 좁은 화면(휴대폰)에서는 이름을 자르지 않도록 수술 배지를 이름 아래 줄에 따로 표시 */
-@media (max-width:699px){.wk-item .wk-surg{display:block;width:max-content;margin:1px 0 0}}
+@media (max-width:699px){.wk-item .wk-surg{display:block;width:max-content;margin:1px 0 0}.wk-item .tx{font-size:8px;letter-spacing:-.4px}.wk-legend .wk-lg-sep{display:none}}
 .mo-txsum{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:9px 11px;margin-top:10px;box-shadow:var(--shadow)}
 .mo-txsum .hd{font-size:12px;font-weight:800;color:var(--ink-2);margin-bottom:6px;letter-spacing:-.2px}
 .mo-txrow{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed var(--line);font-size:12.5px}
@@ -475,14 +475,31 @@ h1,h2,h3,p{margin:0}
 .wk-cell.lunch{background:#fffdf7}
 .wk-cell.today{background:#fbfdff}
 .wk-cell:active{background:#eaf1ff}
-.wk-item{display:block;width:100%;text-align:left;border-radius:6px;padding:2px 4px;font-size:10.5px;font-weight:800;line-height:1.25;letter-spacing:-.3px;overflow:hidden;border-left:3px solid var(--blue);background:var(--blue-soft);color:var(--blue-dark)}
+/* 주간 카드 — 배경색 = 치료 종류(도수 연파랑 · 신장 연초록 · 걷기ROM 연노랑 · 기타 연회색), 왼쪽 색 띠 = 외래 파랑 / 병동 주황
+   예약 = 점선 테두리, 완료 = 실선 테두리, 취소 = 회색 + 취소선 (취소·외래/병동 띠가 치료 배경보다 항상 우선) */
+.wk-item{display:block;width:100%;text-align:left;border-radius:6px;padding:2px 4px;font-size:10.5px;font-weight:800;line-height:1.25;letter-spacing:-.3px;overflow:hidden;border:1px dashed rgba(100,116,139,.5);border-left:3px solid var(--blue);background:#f1f5f9;color:#475569}
 .wk-item .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wk-item .tx{display:block;font-size:8.5px;font-weight:700;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wk-item.done{border-left-color:var(--green);background:var(--green-soft);color:#0a7a55}
-.wk-item.cancel{border-left-color:#c3ccda;background:#eef1f6;color:var(--muted)}
+.wk-item.tx-manual{background:#e8f0fe;color:#1d4ed8}
+.wk-item.tx-inject{background:#e6f7ef;color:#0a7a55}
+.wk-item.tx-walk{background:#fef7e0;color:#92400e}
+.wk-item.tx-etc{background:#f1f5f9;color:#475569}
+.wk-item.done{border-style:solid;border-top-color:rgba(100,116,139,.2);border-right-color:rgba(100,116,139,.2);border-bottom-color:rgba(100,116,139,.2)}
+.wk-item.cancel{border-style:solid;border-color:#d7dee9;border-left-color:#c3ccda;background:#eef1f6;color:var(--muted)}
 .wk-item.cancel .nm{text-decoration:line-through}
 .wk-item.vt-out{border-left-color:#0284c7}
 .wk-item.vt-ward{border-left-color:#ea580c}
-.wk-legend{display:flex;align-items:center;gap:12px;margin:9px 2px 0;font-size:11.5px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+.wk-legend{display:flex;align-items:center;gap:8px 12px;margin:9px 2px 0;font-size:11.5px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+.wk-lg{white-space:nowrap}
+.wk-lg-sep{display:inline-block;width:1px;height:11px;background:var(--line)}
+.wk-chip{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid rgba(100,116,139,.22)}
+.wk-chip.manual{background:#e8f0fe;border-color:#a9c4f7}
+.wk-chip.inject{background:#e6f7ef;border-color:#9bdcc0}
+.wk-chip.walk{background:#fef7e0;border-color:#ecd389}
+.wk-chip.etc{background:#f1f5f9;border-color:#cbd5e1}
+.wk-st{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:#fff}
+.wk-st.wait{border:1px dashed rgba(100,116,139,.65)}
+.wk-st.done{border:1px solid rgba(100,116,139,.45)}
+.wk-st.cancel{border:1px solid #c3ccda;background:#eef1f6;background-image:linear-gradient(#94a3b8,#94a3b8);background-size:100% 1px;background-position:center;background-repeat:no-repeat}
 .wk-vtk{display:inline-block;width:4px;height:11px;border-radius:1.5px;margin-right:4px;vertical-align:-1px}
 .wk-vtk.out{background:#0284c7}
 .wk-vtk.ward{background:#ea580c}
@@ -877,11 +894,17 @@ h1,h2,h3,p{margin:0}
       </div>
       <div class="wk-scroll" id="weekScroll"><div id="weekGrid"></div></div>
       <div class="wk-legend">
-        <span><i class="wk-dot"></i>예약</span>
-        <span><i class="wk-dot done"></i>완료</span>
-        <span><i class="wk-dot cancel"></i>취소</span>
+        <span class="wk-lg"><i class="wk-chip manual"></i>도수</span>
+        <span class="wk-lg"><i class="wk-chip inject"></i>신장</span>
+        <span class="wk-lg"><i class="wk-chip walk"></i>걷기ROM</span>
+        <span class="wk-lg"><i class="wk-chip etc"></i>기타</span>
+        <i class="wk-lg-sep"></i>
+        <span class="wk-lg"><i class="wk-st wait"></i>예약</span>
+        <span class="wk-lg"><i class="wk-st done"></i>완료</span>
+        <span class="wk-lg"><i class="wk-st cancel"></i>취소</span>
+        <i class="wk-lg-sep"></i>
+        <span class="wk-lg">왼쪽 색 띠 — <i class="wk-vtk out"></i>외래 <i class="wk-vtk ward"></i>병동</span>
         <span style="margin-left:auto">이름을 누르면 차트로 이동</span>
-        <span style="flex-basis:100%">왼쪽 색 띠 — <i class="wk-vtk out"></i>외래 <i class="wk-vtk ward"></i>병동</span>
       </div>
     </div>
     <div id="monthView" class="hidden">
@@ -953,7 +976,7 @@ h1,h2,h3,p{margin:0}
   /* GitHub Pages 정적 서빙 → 백엔드는 Apps Script JSON API. (?local=1 이면 브라우저 저장소 테스트 모드) */
   var GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxKMVc9uC4VxQb8QGlOXnECGpVnKipbp8wpiDwDaYEuZ9LzlyP0Es8mrSIg4xYHQdZtNg/exec';
   var IS_GAS = !/[?&]local=1(&|$)/.test(window.location.search);
-  var APP_BUILD = 'v13-11';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
+  var APP_BUILD = 'v13-12';   // 배포 버전 — 새 버전이 올라오면 앱이 한 번 스스로 새로 고친다
   var DEMO = /[?&]demo=1(&|$)/.test(window.location.search);
 
   var SLOT_START_MIN = 8 * 60 + 30;   // 08:30
@@ -2248,11 +2271,22 @@ h1,h2,h3,p{margin:0}
     $('#weekGrid').innerHTML = h;
   }
 
+  /* 주간 카드 배경색 분류 — 복합 치료(쉼표 구분)는 도수 → 걷기ROM → 신장 계열 → 기타 우선 */
+  function txKey(v) {
+    var list = txListOf(v);
+    var has = function (re) { return list.some(function (t) { return re.test(t); }); };
+    if (has(/도수/)) return 'manual';
+    if (has(/걷기|ROM/i)) return 'walk';
+    if (has(/신장/)) return 'inject';
+    return 'etc';
+  }
+
   function wkItemHtml(s, t) {
     var p = patientById(s.patientId);
     var sk = statusKey(s.status);
     var vk = vtKey(s.visitType);
-    return '<button class="wk-item ' + sk + (vk ? ' vt-' + vk : '') + '" data-act="open-chart" data-patient="' + esc(s.patientId) + '" title="' +
+    var tk = txKey(s.txType);
+    return '<button class="wk-item ' + sk + ' tx-' + tk + (vk ? ' vt-' + vk : '') + '" data-act="open-chart" data-patient="' + esc(s.patientId) + '" title="' +
       esc((p ? p.name : '삭제된 환자') + ' ' + (t || timeLabel(s.time)) + ' ' + (s.status || '예약') + (s.visitType ? ' · ' + s.visitType : '') + (p && p.surgery ? ' · ' + p.surgery : '')) + '">' +
       '<span class="nm">' + esc(p ? p.name : '삭제') + (p && p.surgery ? '<span class="wk-surg">수술</span>' : '') + '</span>' +
       (s.txType ? '<span class="tx">' + esc(txShort(s.txType)) + '</span>' : '') + '</button>';
@@ -5127,7 +5161,7 @@ h1,h2,h3,p{margin:0}
   /* 새 버전이 배포되면(APP_BUILD 가 다르면) 한 번만 새로 고쳐 최신 화면으로 바꾼다.
      입력 중(시트가 열려 있거나 입력창에 초점)일 때는 건너뛰고 다음 실행에 받는다. */
   (function () {
-    var mine = 'v13-11';
+    var mine = 'v13-12';
     window.addEventListener('load', function () {
       setTimeout(function () {
         if (!navigator.onLine) return;
